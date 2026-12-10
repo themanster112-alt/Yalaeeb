@@ -80,6 +80,9 @@
 - الشخصية بتنرسم scale 1.35، مركز التيشيرت عند (540, 440).
 
 ## 7. إعادة تجهيز البيئة بالجلسة الجديدة
+- **المشروع محفوظ على GitHub:** `themanster112-alt/Yalaeeb` (Private). بالجلسة الجديدة اختار الـ Repo، وبعدين انسخ محتواه لـ `/home/user` (السكربتات فيها مسارات ثابتة): `cp -a <مكان-الكلون>/. /home/user/`.
+- بعد كل شغل: `git add -A && git commit && git push` (الفيديوهات الكبيرة مستثناة بـ `.gitignore`).
+- مكتبات بايثون والخطوط بتنزل لحالها من setup script البيئة؛ ضايل بس قص الشخصية (`key.py` + `mouth.py` + shirt) تحت.
 ```bash
 cd /home/user && unzip ya_laeeb_project.zip
 pip install opencv-python-headless numpy scipy pillow rembg faster-whisper
