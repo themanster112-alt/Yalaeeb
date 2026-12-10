@@ -1,0 +1,12 @@
+# big / regenerable media
+*.mkv
+*.mp4
+!avatar/gs/*.mp4
+avatar/lib/e/
+avatar/lib/g/
+avatar/lib/h/
+saudi/src/
+saudi/build/seg/
+saudi/build/cam/
+voice_test/
+__pycache__/

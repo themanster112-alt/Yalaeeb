@@ -1,0 +1,8 @@
+file '/home/user/castle/story/seg/p1.mp4'
+file '/home/user/castle/story/seg/p2.mp4'
+file '/home/user/castle/story/seg/p3.mp4'
+file '/home/user/castle/story/seg/p4.mp4'
+file '/home/user/castle/story/seg/p5.mp4'
+file '/home/user/castle/story/seg/p6.mp4'
+file '/home/user/castle/story/seg/p7.mp4'
+file '/home/user/castle/story/seg/p8.mp4'
