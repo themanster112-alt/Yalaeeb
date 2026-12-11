@@ -12,3 +12,5 @@ voice_test/
 __pycache__/
 saudi/reels/w_*/
 castle/work/*.wav
+castle/vo/vo/*.wav
+castle/work/*.mp4
