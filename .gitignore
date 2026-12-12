@@ -21,3 +21,6 @@ egypt/work/*.wav
 egypt/work/*.raw
 egypt/work/sep/
 egypt/build/*.mkv
+egypt/work/*
+!egypt/work/stt.json
+egypt/build/render.log
