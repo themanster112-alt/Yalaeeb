@@ -3,7 +3,7 @@ SRC='/home/user/egypt/src/raw.mp4'
 INTRO=13.5          # split intro: login page (left) + gamer cam (right)
 CUT_END=411.5       # stop before the end of the recording
 CUTS=[(318.0,338.0),(362.0,378.0)]   # long empty searches in Cairo
-ENDFREEZE=19.5      # full cam outro
+ENDFREEZE=6.5       # end: frozen last frame + cam box (not full screen)
 FINDS=[7.72,23.07,33.45,43.65,55.77,59.3,
        69.95,79.33,91.26,98.35,105.97,124.66,138.6,
        154.52,171.72,182.97,190.15,201.65,215.82,224.6,246.69,258.4,300.37,356.31,392.13]
