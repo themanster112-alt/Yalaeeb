@@ -14,3 +14,10 @@ saudi/reels/w_*/
 castle/work/*.wav
 castle/vo/vo/*.wav
 castle/work/*.mp4
+egypt/src/
+egypt/build/seg/
+egypt/build/vo/*.mp3
+egypt/work/*.wav
+egypt/work/*.raw
+egypt/work/sep/
+egypt/build/*.mkv
