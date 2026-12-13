@@ -51,3 +51,8 @@ castle/ep/cam_*.log
 castle/ep/fc_audio.txt
 castle/castle_knight_full*.mp4
 castle/ep/p*.log
+castle/flow/*.mp4
+castle/flow/k/
+castle/flow/sh_*.png
+castle/flow/m_*.png
+castle/ep/audio.log

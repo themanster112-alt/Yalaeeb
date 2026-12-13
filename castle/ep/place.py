@@ -11,9 +11,9 @@ intro=[x for x in L if x['s'] is None]; game=[x for x in L if x['s'] is not None
 # ---- intro: full-screen gamer (I01-I04) then 3 columns with game frozen on menu (I05-I08)
 t=0.6; placed=[]
 for x in intro:
-    if x['id']=='I05': t+=1.4      # knight entrance
+    if x["id"]=="I05": t+=5.0      # knight walks in
     placed.append((x['id'],round(t,3),x['d'])); t+=x['d']+GAP+0.15
-SPLIT=[p[1] for p in placed if p[0]=='I05'][0]-1.4   # 3-column layout starts here
+SPLIT=[p[1] for p in placed if p[0]=="I05"][0]-5.0   # 3-column layout starts here
 GAME0=t+0.2                                           # raw t=0 starts here
 # ---- speeds: castle/transition runs with no line start inside -> FAST
 runs=[]
