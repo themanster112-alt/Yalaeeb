@@ -93,18 +93,16 @@ def room(i):
 # ---------- knight (Google Flow clips, keyed; talking = listen clip + tracked open mouth)
 KD='/home/user/castle/flow/k'; KM=json.load(open(f'{KD}/meta.json')); KFPS=24
 HEADS=json.load(open(f'{KD}/heads.json')); HS=1.10; HX=277.0; HY=251.0
-SWORD={'D01','C08','C22','Q11b','Q22b'}; CHEER={'Q22c','E01','Q11a','Q14r','Q27r'}; SHOCK={'Q08c','Q28s'}
+SWORD={'D01','C08','C22','Q11b','Q22b'}; CHEER={'Q22cL','E01L','Q11aL','Q14rL','Q27rL'}; SHOCK=set()
 SEG=[]   # (t0,t1,clip)
 for i,st,d in placed:
     if LN[i]['spk']!='K': continue
     c='sword' if i in SWORD else 'cheer' if i in CHEER else 'shock' if i in SHOCK else None
-    if c in ('cheer','sword'):   # gesture AFTER the line: while speaking he always uses the talk clip
-        nxt=min([s2 for j,s2,_ in placed if LN[j]['spk']=='K' and s2>st]+[1e9])
-        t0=st+d-0.1; t1=min(t0+3.0,t0+KM[c]/KFPS,nxt-0.35)
-        if t1-t0>1.0: SEG.append([t0,t1,c])
-    elif c: SEG.append([st-0.15,min(st+d+0.6,st-0.15+KM[c]/KFPS),c])
+    if c=='cheer': SEG.append([st-0.15,min(st+d+0.5,st-0.15+KM[c]/KFPS),c])   # only on laugh lines -> laugh is heard
+    elif c: SEG.append([st-0.15,min(st+d+0.6,st-0.15+KM[c]/KFPS),c])   # sword clip moves its mouth -> play it while he speaks
 pl={i:(st,d) for i,st,d in placed}
-SEG.append([pl['Q08a'][0],pl['Q08c'][0]+pl['Q08c'][1]+0.5,'shock'])
+SEG.append([pl['Q08a'][0],pl['Q08c'][0]+0.05,'shock'])   # shocked while the gamer steals, then talks
+SEG.append([pl['Q28s'][0]+pl['Q28s'][1]-0.1,pl['Q28s'][0]+pl['Q28s'][1]+2.6,'shock'])   # says it, then shocked pose
 SEG.append([pl['Q22'][0]+pl['Q22'][1]+0.1,pl['Q22b'][0]-0.1,'think'])
 ENT0=SPLIT+0.5; SEG.append([ENT0,ENT0+5.2,'enter'])
 SEG.sort()
@@ -140,6 +138,7 @@ def knight_panel(i):
         if t0<=t<t1: seg=(t0,t1,c); break
     entering = t<ENT0+5.2
     base=None if (entering and (seg is None or seg[2]!='enter')) else listen_frame(t,lv)
+    if seg and seg[2] in ('shock','think') and any(a<=t<=b for a,b,_ in KTALK): seg=None   # those clips keep the mouth still: talk clip while he speaks
     if seg:
         t0,t1,c=seg; fr=kframe(c,int((t-t0)*KFPS))
         w=1.0 if c=='enter' and t<t1-0.4 else ease(min((t-t0)/0.25,(t1-t)/0.4,1))
