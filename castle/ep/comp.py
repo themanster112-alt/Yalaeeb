@@ -90,38 +90,56 @@ def room(i):
         pop=1+0.06*math.exp(-el*5)*math.sin(min(el*12,math.pi)) if c in('hype','laugh','cheer') else 1
         l2=layer(si,c,i,pop,sway,bob); lay=mix(lay,l2,w2) if w2<1 else l2
     fr.alpha_composite(lay); fr.alpha_composite(front); return fr
-# ---------- knight
-KP={n:Image.open(f'{HERO}/{n}.png').convert('RGBA') for n in ['idle_closed','idle_open','talk','point','laugh','shocked','think','sword','victory']}
-KSC=0.64; KCACHE={}
-def kimg(n,s):
-    key=(n,round(s,3))
-    if key not in KCACHE:
-        im=KP[n]; KCACHE[key]=im.resize((round(im.width*KSC*s),round(im.height*KSC*s)),Image.LANCZOS)
-        if len(KCACHE)>80: KCACHE.clear()
-    return KCACHE[key]
-KACT=[(st,st+d+0.6,LN[i]['pose']) for i,st,d in placed if LN[i]['spk']=='K']
-def kpose(t):
-    for a,b,p in KACT:
-        if a-0.15<=t<=b: return p,a,b
-    return 'idle',None,None
+# ---------- knight (Google Flow clips, keyed; talking = listen clip + tracked open mouth)
+KD='/home/user/castle/flow/k'; KM=json.load(open(f'{KD}/meta.json')); KFPS=24
+SWORD={'D01','C08','C22','Q11b','Q22b'}; CHEER={'Q22c','E01','Q11a','Q14r','Q27r'}; SHOCK={'Q08c','Q28s'}
+SEG=[]   # (t0,t1,clip)
+for i,st,d in placed:
+    if LN[i]['spk']!='K': continue
+    c='sword' if i in SWORD else 'cheer' if i in CHEER else 'shock' if i in SHOCK else None
+    if c: SEG.append([st-0.15,min(st+d+0.6,st-0.15+KM[c]/KFPS),c])
+pl={i:(st,d) for i,st,d in placed}
+SEG.append([pl['Q08a'][0],pl['Q08c'][0]+pl['Q08c'][1]+0.5,'shock'])
+SEG.append([pl['Q22'][0]+pl['Q22'][1]+0.1,pl['Q22b'][0]-0.1,'think'])
+ENT0=SPLIT+0.5; SEG.append([ENT0,ENT0+5.2,'enter'])
+SEG.sort()
+FCACHE={}
+def kframe(c,k):
+    k=max(0,min(KM[c]-1,k)); key=(c,k)
+    if key not in FCACHE:
+        if len(FCACHE)>400: FCACHE.clear()
+        FCACHE[key]=Image.open(f'{KD}/{c}/{k:04d}.png').convert('RGBA')
+    return FCACHE[key]
+KTALK=[(st-0.1,st+d+0.1,n) for n,(i,st,d) in enumerate([p for p in placed if LN[p[0]]['spk']=='K'])]
+def pp(c,x):
+    L=KM[c]; k=int(x*KFPS)%(2*L-2); return k if k<L else 2*L-2-k
+def listen_frame(t,lv):
+    lf=kframe('listen',pp('listen',t))
+    for a,b,n in KTALK:
+        if a-0.25<=t<=b+0.25:
+            tf=kframe('talk',pp('talk',t-a+n*2.3))
+            w=ease(min((t-(a-0.25))/0.25,((b+0.25)-t)/0.25,1))
+            return tf if w>=1 else mix(lf,tf,w)
+    return lf
 PW,PH=660,1040
 TH=Image.open('/home/user/castle/hero/throne_bg.png').convert('RGB'); s=PH/TH.height; TH=TH.resize((round(TH.width*s),PH),Image.LANCZOS)
 TH=TH.crop(((TH.width-PW)//2,0,(TH.width-PW)//2+PW,PH)); TH=Image.blend(TH,Image.new('RGB',TH.size,(20,12,6)),0.15).convert('RGBA')
 def knight_panel(i):
-    t=i/FPS; p,a,b=kpose(t); lv=LK[i]
-    n={'idle':'idle_open' if lv>0 else 'idle_closed'}.get(p,p)
-    if p=='talk' and lv==0: n='idle_closed'
-    br=1+0.006*math.sin(t*2.0); s=br*(1+0.012*lv)
-    im=kimg(n,s); pn=TH.copy()
-    x=(PW-im.width)//2+40; y=PH-im.height+int(10+4*math.sin(t*1.3))
-    # crossfade into pose
-    if a is not None and p not in('idle','talk') and t-a<0.2:
-        w=ease((t-a+0.15)/0.35); base=kimg('idle_closed',s); l1=Image.new('RGBA',(PW,PH),(0,0,0,0)); l1.paste(base,(x,y),base)
-        l2=Image.new('RGBA',(PW,PH),(0,0,0,0)); l2.paste(im,(x,y),im); pn.alpha_composite(mix(l1,l2,w))
-    elif a is not None and p not in('idle','talk') and b-t<0.2:
-        w=ease((b-t)/0.2); base=kimg('idle_closed',s); l1=Image.new('RGBA',(PW,PH),(0,0,0,0)); l1.paste(base,(x,y),base)
-        l2=Image.new('RGBA',(PW,PH),(0,0,0,0)); l2.paste(im,(x,y),im); pn.alpha_composite(mix(l1,l2,w))
-    else: pn.alpha_composite(im,(x,y))
+    t=i/FPS; lv=LK[i]; pn=TH.copy()
+    seg=None
+    for t0,t1,c in SEG:
+        if t0<=t<t1: seg=(t0,t1,c); break
+    entering = t<ENT0+5.2
+    base=None if (entering and (seg is None or seg[2]!='enter')) else listen_frame(t,lv)
+    if seg:
+        t0,t1,c=seg; fr=kframe(c,int((t-t0)*KFPS))
+        w=1.0 if c=='enter' and t<t1-0.4 else ease(min((t-t0)/0.25,(t1-t)/0.4,1))
+        if base is None: im=fr
+        elif w>=1: im=fr
+        else: im=mix(base,fr,w)
+    else: im=base
+    if im is not None:
+        x=(PW-im.width)//2+30; y=PH-im.height+8; pn.alpha_composite(im,(x,y))
     return pn
 # ---------- layout
 BGF=Image.open('/home/user/castle/hero/throne_bg.png').convert('RGB'); s=W/BGF.width; BGF=BGF.resize((W,round(BGF.height*s)),Image.LANCZOS).crop((0,300,W,300+H))
