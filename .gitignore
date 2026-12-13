@@ -36,3 +36,5 @@ egypt/reels/w_*/
 egypt/reels/*.log
 castle/src/castle_raw.mp4
 castle/work/
+avatar/esr/*.pth
+avatar/lib_hd/
