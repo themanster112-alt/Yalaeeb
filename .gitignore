@@ -32,3 +32,5 @@ egypt/build/cam/
 egypt/thumb/c_*.png
 egypt/thumb/cands*.png
 egypt/thumb/full_clean.png
+egypt/reels/w_*/
+egypt/reels/*.log
