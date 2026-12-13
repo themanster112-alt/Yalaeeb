@@ -140,7 +140,7 @@ def knight_panel(i):
     base=None if (entering and (seg is None or seg[2]!='enter')) else listen_frame(t,lv)
     if seg and seg[2] in ('shock','think') and any(a<=t<=b for a,b,_ in KTALK): seg=None   # those clips keep the mouth still: talk clip while he speaks
     if seg:
-        t0,t1,c=seg; fr=kframe(c,int((t-t0)*KFPS))
+        t0,t1,c=seg; fr=kframe(c,int((t-t0)*KFPS)+(21 if c=='cheer' else 0))   # cheer clip: open-mouth laugh starts ~0.9 s in
         w=1.0 if c=='enter' and t<t1-0.4 else ease(min((t-t0)/0.25,(t1-t)/0.4,1))
         if base is None: im=fr
         elif w>=1: im=fr
