@@ -59,3 +59,5 @@ castle/ep/audio.log
 castle/parts/
 castle/ep/vo_old/
 castle/ep/plan_prev.json
+castle/ep/plan_ref.json
+castle/ep/busy_ref.json

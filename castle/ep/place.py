@@ -42,7 +42,7 @@ pieces=[]
 for k,a,b in runs:
     if k=='P' and BUSY: pieces+=split_P(a,b)
     else: pieces.append((a,b,run_speed(k,a,b)))
-freezes={75.01:0.095896}   # raw time -> seconds; 75.01: keeps part 1 identical to the approved cut after the Q03g edit (13/12/2026)
+freezes={75.01:0.009896}   # raw time -> seconds; 75.01: keeps part 1 identical to the approved cut after the Q03g edit (13/12/2026)
 def out(tr):
     o=GAME0
     for a,b,sp in pieces:
