@@ -175,9 +175,12 @@ if __name__=='__main__':
         for tt in sys.argv[2:]:
             i=int(float(tt)*FPS); rd=game_reader(i); frame(i,rd(i)).convert('RGB').save(f'test_{tt}.png')
         sys.exit()
-    K,KN=int(sys.argv[1]),int(sys.argv[2]); os.makedirs('cam',exist_ok=True)
-    i0=N*K//KN; i1=N*(K+1)//KN; rd=game_reader(i0)
-    ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',f'cam/{K:02d}.mkv'],stdin=subprocess.PIPE)
+    os.makedirs('cam',exist_ok=True)
+    if sys.argv[1]=='range': i0,i1=int(float(sys.argv[2])*FPS),int(float(sys.argv[3])*FPS); K=sys.argv[4]
+    else:
+        K,KN=int(sys.argv[1]),int(sys.argv[2]); i0=N*K//KN; i1=N*(K+1)//KN
+    rd=game_reader(i0)
+    ff=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p',(f'cam/{K:02d}.mkv' if isinstance(K,int) else f'cam/{K}.mkv')],stdin=subprocess.PIPE)
     for i in range(i0,i1):
         ff.stdin.write(frame(i,rd(i)).convert('RGB').tobytes())
         if (i-i0)%300==0: print(K,i-i0,'/',i1-i0,flush=True)
