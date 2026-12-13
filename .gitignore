@@ -39,3 +39,14 @@ castle/work/
 avatar/esr/*.pth
 avatar/lib_hd/
 avatar/esr/batch.log
+castle/ep/music/bed.wav
+castle/ep/seg/
+castle/ep/*.mkv
+castle/ep/cam/
+castle/ep/hl.json
+castle/ep/mix.wav
+castle/ep/game.mkv
+castle/ep/test_*.png
+castle/ep/cam_*.log
+castle/ep/fc_audio.txt
+castle/castle_knight_full*.mp4

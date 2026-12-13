@@ -18,7 +18,7 @@ const back=`<div style="position:absolute;inset:0;background:radial-gradient(ell
 <rect x="470" y="190" width="140" height="28" rx="8" fill="#21d4fd" opacity=".85"/>
 <path d="M345 300 L372 300 L380 630 L352 630 Z" fill="#21d4fd" opacity=".7"/><path d="M735 300 L708 300 L700 630 L728 630 Z" fill="#21d4fd" opacity=".7"/>
 </svg>`:'');
-const front=`<div style="position:absolute;z-index:5;left:0;right:0;top:655px;display:flex;justify-content:center"><div style="background:#FFD23F;color:#111;font-weight:900;font-size:44px;border-radius:60px;padding:6px 44px;border:5px solid #000;box-shadow:0 0 24px rgba(255,210,63,.6)">🎮 يا لعيب • ${process.argv[3]||'العراق'} ${FLAG}</div></div>
+const front=`<div style="position:absolute;z-index:5;left:0;right:0;top:655px;display:flex;justify-content:center"><div style="background:#FFD23F;color:#111;font-weight:900;font-size:44px;border-radius:60px;padding:6px 44px;border:5px solid #000;box-shadow:0 0 24px rgba(255,210,63,.6)">${process.env.SIGN||('🎮 يا لعيب • '+(process.argv[3]||'العراق')+' '+FLAG)}</div></div>
 <div style="position:absolute;left:-20px;right:-20px;top:598px;height:10px;background:linear-gradient(90deg,#ff2ea6,#7a5cff,#21d4fd,#36ff8b,#ffd23f,#ff2ea6);box-shadow:0 0 30px 8px rgba(122,92,255,.7)"></div>
 <div style="position:absolute;left:-20px;right:-20px;top:606px;bottom:0;background:linear-gradient(#2a2340,#120e20)"></div>
 <div style="position:absolute;left:300px;top:575px;width:480px;height:50px;border-radius:12px;background:#15121f;border:3px solid #3a3358;box-shadow:0 0 18px rgba(33,212,253,.5),inset 0 0 0 4px rgba(122,92,255,.25)"></div>
@@ -36,6 +36,6 @@ const front=`<div style="position:absolute;z-index:5;left:0;right:0;top:655px;di
  </g>
  <defs><pattern id="g" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#2c2838"/><circle cx="4" cy="4" r="2.2" fill="#6d6787"/></pattern></defs>
 </svg>`;
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:760}});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:760},deviceScaleFactor:+(process.env.SCALE||1)});
 for(const [n,h] of [['back',back],['front',front]]){await p.setContent(`<html><head><style>${base}</style></head><body>${h}</body></html>`);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:n+'.png',omitBackground:true});}
 await b.close();})();
