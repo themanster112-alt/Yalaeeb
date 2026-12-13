@@ -188,7 +188,7 @@ def frame(i,gf):
     return out.convert('RGB')
 def game_reader(i0):
     g0=int(SPLIT*FPS); skip=max(0,i0-g0)
-    p=subprocess.Popen(['ffmpeg','-v','error','-i','game.mkv','-vf',f'select=gte(n\\,{skip})','-vsync','0','-f','rawvideo','-pix_fmt','rgba','-'],stdout=subprocess.PIPE)
+    p=subprocess.Popen(['ffmpeg','-v','error','-i',os.environ.get('GAME','game.mkv'),'-vf',f'select=gte(n\\,{skip})','-vsync','0','-f','rawvideo','-pix_fmt','rgba','-'],stdout=subprocess.PIPE)
     sz=GW*1080*4
     def get(i):
         if i<g0: return None

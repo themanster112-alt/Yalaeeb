@@ -23,13 +23,14 @@ for a,b,sp in P['pieces']:
             if abs(f-v)<1e-6 and v<b: ops.append(('F',f,d))
     for f,d in fr:
         if abs(f-b)<1e-6: ops.append(('F',f-0.04,d))
-os.makedirs('seg',exist_ok=True)
+SEGD=os.environ.get('SEGD','seg'); GOUT=os.environ.get('GAME','game.mkv')
+os.makedirs(SEGD,exist_ok=True)
 NF=[];acc=0.0
 for o in ops:
     d=(o[2]-o[1])/o[3] if o[0]=='P' else o[2]
     NF.append(round((acc+d)*FPS)-round(acc*FPS)); acc+=d
 def run(k):
-    o=ops[k]; out=f'seg/{k:04d}.mkv'
+    o=ops[k]; out=f'{SEGD}/{k:04d}.mkv'
     if o[0]=='P':
         _,u,v,sp=o
         cmd=['ffmpeg','-v','error','-y','-ss',f'{u:.3f}','-t',f'{v-u:.3f}','-i',SRC,'-vf','{0[0]},setpts=(PTS-STARTPTS)/{1},fps={2},tpad=stop_mode=clone:stop_duration=1,{0[1]}'.format(vf_at((u+v)/2),sp,FPS),'-an']
@@ -40,7 +41,7 @@ def run(k):
     subprocess.run(cmd+['-frames:v',str(NF[k]),'-c:v','libx264','-preset','veryfast','-crf','14','-pix_fmt','yuv420p',out],check=True)
     return out
 with ThreadPoolExecutor(3) as ex: outs=list(ex.map(run,range(len(ops))))
-open('seg/list.txt','w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in outs if x))
-subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i','seg/list.txt','-c','copy','game.mkv'],check=True)
-d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','game.mkv'],capture_output=True,text=True).stdout)
+open(f'{SEGD}/list.txt','w').write(''.join(f"file '{os.path.basename(x)}'\n" for x in outs if x))
+subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{SEGD}/list.txt','-c','copy',GOUT],check=True)
+d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',GOUT],capture_output=True,text=True).stdout)
 print(len(ops),'ops; game.mkv',round(d,2),'expected',round(P['TOTAL']-P['SPLIT'],2))
