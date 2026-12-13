@@ -92,12 +92,17 @@ def room(i):
     fr.alpha_composite(lay); fr.alpha_composite(front); return fr
 # ---------- knight (Google Flow clips, keyed; talking = listen clip + tracked open mouth)
 KD='/home/user/castle/flow/k'; KM=json.load(open(f'{KD}/meta.json')); KFPS=24
+HEADS=json.load(open(f'{KD}/heads.json')); HS=1.10; HX=277.0; HY=251.0
 SWORD={'D01','C08','C22','Q11b','Q22b'}; CHEER={'Q22c','E01','Q11a','Q14r','Q27r'}; SHOCK={'Q08c','Q28s'}
 SEG=[]   # (t0,t1,clip)
 for i,st,d in placed:
     if LN[i]['spk']!='K': continue
     c='sword' if i in SWORD else 'cheer' if i in CHEER else 'shock' if i in SHOCK else None
-    if c: SEG.append([st-0.15,min(st+d+0.6,st-0.15+KM[c]/KFPS),c])
+    if c in ('cheer','sword'):   # gesture AFTER the line: while speaking he always uses the talk clip
+        nxt=min([s2 for j,s2,_ in placed if LN[j]['spk']=='K' and s2>st]+[1e9])
+        t0=st+d-0.1; t1=min(t0+3.0,t0+KM[c]/KFPS,nxt-0.35)
+        if t1-t0>1.0: SEG.append([t0,t1,c])
+    elif c: SEG.append([st-0.15,min(st+d+0.6,st-0.15+KM[c]/KFPS),c])
 pl={i:(st,d) for i,st,d in placed}
 SEG.append([pl['Q08a'][0],pl['Q08c'][0]+pl['Q08c'][1]+0.5,'shock'])
 SEG.append([pl['Q22'][0]+pl['Q22'][1]+0.1,pl['Q22b'][0]-0.1,'think'])
@@ -108,7 +113,11 @@ def kframe(c,k):
     k=max(0,min(KM[c]-1,k)); key=(c,k)
     if key not in FCACHE:
         if len(FCACHE)>400: FCACHE.clear()
-        FCACHE[key]=Image.open(f'{KD}/{c}/{k:04d}.png').convert('RGBA')
+        im=Image.open(f'{KD}/{c}/{k:04d}.png').convert('RGBA'); h=HEADS.get(c)
+        if h:   # same head size + position in every clip (silent vs talking no longer jumps)
+            f=min(HS/h['s'],1.25 if c=='sword' else 9); A=1/f
+            im=im.transform(im.size,Image.AFFINE,(A,0,h['cx']-A*HX,0,A,h['cy']-A*HY),Image.BICUBIC)
+        FCACHE[key]=im
     return FCACHE[key]
 KTALK=[(st-0.1,st+d+0.1,n) for n,(i,st,d) in enumerate([p for p in placed if LN[p[0]]['spk']=='K'])]
 def pp(c,x):
@@ -121,7 +130,7 @@ def listen_frame(t,lv):
             w=ease(min((t-(a-0.25))/0.25,((b+0.25)-t)/0.25,1))
             return tf if w>=1 else mix(lf,tf,w)
     return lf
-PW,PH=660,1040
+GW=600; PW,PH=(1920-GW-80)//2,1040
 TH=Image.open('/home/user/castle/hero/throne_bg.png').convert('RGB'); s=PH/TH.height; TH=TH.resize((round(TH.width*s),PH),Image.LANCZOS)
 TH=TH.crop(((TH.width-PW)//2,0,(TH.width-PW)//2+PW,PH)); TH=Image.blend(TH,Image.new('RGB',TH.size,(20,12,6)),0.15).convert('RGBA')
 def knight_panel(i):
@@ -144,8 +153,8 @@ def knight_panel(i):
 # ---------- layout
 BGF=Image.open('/home/user/castle/hero/throne_bg.png').convert('RGB'); s=W/BGF.width; BGF=BGF.resize((W,round(BGF.height*s)),Image.LANCZOS).crop((0,300,W,300+H))
 BGF=Image.blend(BGF.filter(ImageFilter.GaussianBlur(30)),Image.new('RGB',(W,H),(10,8,24)),0.7).convert('RGBA')
-GX=(W-516)//2; LB=(20,20,PW,PH); RB=(W-20-PW,20,PW,PH)
-GC=(317,60,763,760)   # gamer portrait crop in 1080-room coords
+GX=(W-GW)//2; LB=(20,20,PW,PH); RB=(W-20-PW,20,PW,PH)
+GC=(331,60,748,760)   # gamer portrait crop in 1080-room coords
 FC=(0,40,1080,647)    # full-screen crop
 PL={n:Image.open(f'ov/plate_{n}.png').convert('RGBA') for n in 'gk'}
 def rr_mask(w,h,r):
@@ -167,7 +176,7 @@ def frame(i,gf):
     if gf is not None:
         g=gf.copy(); 
         if k<1: g.putalpha(int(255*k))
-        frame_box(out,(GX,0,516,1080),g,0,False) if k>=1 else out.alpha_composite(g,(GX,0))
+        frame_box(out,(GX,0,GW,1080),g,0,False) if k>=1 else out.alpha_composite(g,(GX,0))
     # knight slides in
     kx=lerp([W+40],[RB[0]],ease((t-SPLIT-0.3)/0.9))[0]
     if kx<W: frame_box(out,(kx,RB[1],PW,PH),knight_panel(i),28,speaking('K',t))
@@ -181,12 +190,12 @@ def frame(i,gf):
 def game_reader(i0):
     g0=int(SPLIT*FPS); skip=max(0,i0-g0)
     p=subprocess.Popen(['ffmpeg','-v','error','-i','game.mkv','-vf',f'select=gte(n\\,{skip})','-vsync','0','-f','rawvideo','-pix_fmt','rgba','-'],stdout=subprocess.PIPE)
-    sz=516*1080*4
+    sz=GW*1080*4
     def get(i):
         if i<g0: return None
         b=p.stdout.read(sz)
         if len(b)<sz: return get.last
-        get.last=Image.frombytes('RGBA',(516,1080),b); return get.last
+        get.last=Image.frombytes('RGBA',(GW,1080),b); return get.last
     get.last=None; return get
 if __name__=='__main__':
     if sys.argv[1]=='test':
