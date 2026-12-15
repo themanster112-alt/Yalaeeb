@@ -31,18 +31,22 @@ for ln in open('lines.tsv',encoding='utf8'):
 ACTMAP=dict(H='hype',B01='wave',B02='ftalk',A01='ftalk',A02='ftalk',A03='ftalk',A04='hype',A08='point2',A11='ftalk',A12='ftalk',A13='ftalk',
  A16='fthink',A17='ftalk',A18='point2',A19='fwin',A20='ftalk',C01='point2',C04='ftalk',C06='ftalk',C09='point2',C11='fthink',C12='ftalk',C13='hype',
  C13b='cheer',C15='ftalk',C16='fthink',C17='fthink',C18='fsad',C19='ftalk',C20='ftalk',C21='ftalk',C22='hype',C24='fthink',C25='fthink',
- C26='fshock',C27='ftalk',C28='fwin',C29='ftalk',P01='ftalk',P02='hype',P03='fsad',P04='fsad',P05='facepalm',P06='ftalk',P07='fwin',
+ C26='ftalk',C26b='cheer',C27='ftalk',C28='fwin',C29='ftalk',P01='ftalk',P02='hype',P03='fsad',P04='fsad',P05='facepalm',P06='ftalk',P07='fwin',
  P08='ftalk',P09='fsad',P10='fthink',P11='cheer',P12='ftalk',E01='ftalk',E02='ftalk',E03='fbye')
 _rot=['hype','point2','cheer']
 for n,i in enumerate(sorted(FINDIDS,key=lambda x:[p[1] for p in placed if p[0]==x][0])):
     ACTMAP.setdefault(i,_rot[n%3])
-BIGIDS='A19 C13b C26 C28 P07 P11'.split()
-ACT=[(s,ACTMAP.get(i,'talk')) for i,s,d in placed]
+BIGIDS='A19 C13b C26b C28 P07 P11'.split()
+# flow clips have lips baked in: never let them run past the spoken line
+def _cap(c,d): return max(d+0.35,1.2) if c.startswith('f') else 99
+ACT=[(s,ACTMAP.get(i,'talk'),_cap(ACTMAP.get(i,'talk'),d)) for i,s,d in placed]
+# silent shock just before the hidden player is spotted (the voice follows after it)
+ACT.append((out_t(530.25),'fshock',0.8))
 # small head turns while silent (no voice within the window, no other gesture nearby)
-busy=[(s-1.0,s+d+1.0) for i,s,d in placed]+[(s-0.5,s+3.5) for s,c in ACT]
+busy=[(s-1.0,s+d+1.0) for i,s,d in placed]+[(s-0.5,s+3.5) for s,c,m in ACT]
 t=INTRO+4.0
 while t<GE-3:
-    if not any(a<=t+2.2 and t<=b for a,b in busy): ACT.append((t,'look')); busy.append((t-0.5,t+3.5)); t+=13.0
+    if not any(a<=t+2.2 and t<=b for a,b in busy): ACT.append((t,'look',99)); busy.append((t-0.5,t+3.5)); t+=13.0
     else: t+=1.0
 ACT.sort()
 def ease(x): x=min(max(x,0),1); return x*x*(3-2*x)
@@ -75,8 +79,8 @@ def idle_mix(i):
     return a,b,w
 def actions(i):
     t=i/FPS; out=[]
-    for st,c in ACT:
-        _,a,b=CL[c]; L=b-a
+    for st,c,m in ACT:
+        _,a,b=CL[c]; L=min(b-a,int(m*FPS))
         if st<=t<st+L/FPS:
             k=int((t-st)*FPS); w=ease(min(1,(k+1)/FADE,(L-k)/FADE)); out.append((a+k,c,w,t-st))
     return out

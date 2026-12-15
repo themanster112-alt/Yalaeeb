@@ -20,7 +20,7 @@ for si,(s0,name,n) in enumerate(STADIUMS):
     add(f'stg{si}',f'<div class="stage"><div><div class="t">{name}</div><div class="s">{ar(n)} لاعبين مختبئين</div></div></div>',st,st+3.6)
 add('ok0','<div class="cap y"><span>✅ مراكش: ٨ من ٨</span></div>',out_t(166.6),out_t(168.9))
 add('zel','<div class="cap y"><span>🟩 امشي عالزليج بالترتيب!</span></div>',out_t(320.5),out_t(325.0)+14.0)
-add('last','<div class="cap r"><span>ضل واحد بس!! 😱</span></div>',out_t(490.0),out_t(531.5))
+add('last','<div class="cap r"><span>ضل واحد بس!! 😱</span></div>',out_t(490.0),out_t(531.0))
 add('win','<div class="cap y"><span>🏆 ١٨ من ١٨!! أنقذت كرة القدم بالمغرب</span></div>',out_t(545.0),out_t(548.5))
 add('packs','<div class="cap y"><span>🎁 فتح أظرف اللاعبين المميّزين</span></div>',out_t(P0+10.0),out_t(P0+14.0))
 # drawn above the gamer cam
