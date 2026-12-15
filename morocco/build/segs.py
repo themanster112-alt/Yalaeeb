@@ -9,7 +9,7 @@ CUTS = [(553.0, P0)]            # end of part 1 after the Qatar offer
 ENDFREEZE = 16.5                 # end: frozen last frame + cam box
 # (raw time, seconds held): sign of the zellige puzzle, "did you know" card of the Moroccan doors
 # silent searches removed with a short dissolve instead of a hard cut: (raw from, raw to)
-XCUTS = [(197.0, 203.5), (241.0, 247.0), (255.0, 268.5), (299.5, 318.0), (344.5, 351.0)]
+XCUTS = [(197.0, 203.5), (241.0, 247.0), (255.0, 268.5), (299.5, 318.0), (344.5, 351.0), (404.5, 419.5), (447.0, 457.5), (498.0, 514.5)]
 XD = 0.6
 FREEZES = [(325.0, 7.5), (481.3, 3.0), (531.0, 4.0), (539.0, 11.0), (P0 + 35.0, 2.5)]
 FINDS = [35.8, 45.0, 55.6, 69.6, 77.8, 112.6, 122.4, 163.2,
@@ -25,7 +25,7 @@ KEEP = [(t - 2.5, t + 3.0, 1.0) for t in FINDS] + [
     (180.0, 192.0, 1.15),
     (209.0, 222.0, 1.2), (229.0, 246.0, 1.2),
     (318.0, 341.0, 1.0),          # zellige puzzle
-    (358.0, 380.0, 1.3), (433.0, 446.0, 1.3),
+    (366.0, 380.0, 1.3), (433.0, 446.0, 1.3),
     (458.0, 474.0, 1.15), (478.0, 495.0, 1.0),
     (518.0, 553.0, 1.0),          # radar warm, door, info card, saved Morocco, Qatar offer
     (P0, CUT_END, 1.0)]
