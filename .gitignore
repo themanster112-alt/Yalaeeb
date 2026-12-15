@@ -72,3 +72,5 @@ morocco/build/*.mkv
 morocco/build/cam/
 morocco/*.mp4
 morocco/build/music/*.wav
+avatar/gs/f*.mp4
+morocco/build/render.log
