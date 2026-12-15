@@ -7,7 +7,7 @@ name=sys.argv[1]; C=json.load(open('reels.json'))[name]; W=f'w_{name}'; os.maked
 S=C['segs']; lst=[]
 for i,sg in enumerate(S):
     a,b,sp=sg[:3]; hold=sg[3] if len(sg)>3 else 0
-    last=i==len(S)-1; fz=C['endfz'] if last else hold; d=b-a; dur=round(d/sp+fz,3)
+    last=i==len(S)-1; fz=hold+C['endfz'] if last else hold; d=b-a; dur=round(d/sp+fz,3)
     post=f",tpad=stop_mode=clone:stop_duration={fz}" if fz else ""
     if a>=P0: src,ss,bgc,fgc=SRC2,a-P0,"crop=405:720:(iw-405)/2:0","crop=830:720:381:0"
     else: src,ss,bgc,fgc=SRC1,a,"crop=684:1216:(iw-684)/2:0","crop=1400:1216:644:0"
