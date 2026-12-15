@@ -19,7 +19,7 @@ for i in range(1,N-1):
     if lvl[i-1]==lvl[i+1]!=lvl[i]: lvl[i]=lvl[i-1]
 # ---- clips
 CL={'idle':('g',0,72),'idle2':('g',132,196),'look':('g',196,252),'think':('g',330,400),'facepalm':('g',400,446),'talk':('g',446,500),'point':('g',588,700),'hype':('g',786,850),'laugh':('g',856,930),'shock':('h',225,300),'cheer':('h',794,856),'point2':('h',1340,1400),'wave':('h',1920,2020),
-    'ftalk':('ftalk',0,240),'fthink':('fthink',0,151),'fshock':('fshock',20,240),'fsad':('fsad',45,240),'fwin':('fwin',0,240),'fbye':('fbye',0,240)}
+    'ftalk':('ftalk',0,240),'fthink':('fthink',0,151),'fshock':('fshock',80,240),'fsad':('fsad',45,240),'fwin':('fwin',0,240),'fbye':('fbye',0,240)}
 LS={'g':1.0,'h':1.3}  # flow libs are filled in below from FLS
 FLS=json.load(open('/home/user/avatar/lib/flow_scale.json')); LS.update(FLS)
 FINDIDS=set()
@@ -41,7 +41,7 @@ BIGIDS='A19 C13b C26b C28 P07 P11'.split()
 def _cap(c,d): return max(d+0.35,1.2) if c.startswith('f') else 99
 ACT=[(s,ACTMAP.get(i,'talk'),_cap(ACTMAP.get(i,'talk'),d)) for i,s,d in placed]
 # silent shock just before the hidden player is spotted (the voice follows after it)
-ACT.append((out_t(530.25),'fshock',0.8))
+ACT.append((out_t(529.85),'fshock',1.2))
 # small head turns while silent (no voice within the window, no other gesture nearby)
 busy=[(s-1.0,s+d+1.0) for i,s,d in placed]+[(s-0.5,s+3.5) for s,c,m in ACT]
 t=INTRO+4.0
