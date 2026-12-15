@@ -23,7 +23,17 @@ lst.append("file 'seg/i.mkv'")
 for k, (a, b, sp, hold) in enumerate(SEGS):
     last = k == len(SEGS) - 1
     f, ss, vf = src(a)
-    if sp == 0:                                   # hold one frame
+    if sp == -1:                                  # dissolve over a removed silent search
+        n = f'x{a:.2f}_{b:.2f}_{hold}'
+        spa = min([s for x, y, s in KEEP if x <= a - 0.01 < y] or [FAST]); spb = min([s for x, y, s in KEEP if x <= b + 0.01 < y] or [FAST])
+        if not os.path.exists(f'seg/{n}.mkv'):
+            fa, sa, va = src(a); fb, sb, vb = src(b - hold * spb)
+            fc = (f"[0:v]{va},setpts=(PTS-STARTPTS)/{spa},fps=60,trim=0:{hold},setpts=PTS-STARTPTS[x];"
+                  f"[1:v]{vb},setpts=(PTS-STARTPTS)/{spb},fps=60,trim=0:{hold},setpts=PTS-STARTPTS[y];"
+                  f"[x][y]xfade=transition=fade:duration={hold-0.05}:offset=0.02[v]")
+            run(['-ss', str(sa), '-t', str(hold * spa + 0.3), '-i', fa, '-ss', str(sb), '-t', str(hold * spb + 0.3), '-i', fb,
+                 '-filter_complex', fc, '-map', '[v]', '-t', str(hold)], f'seg/{n}.mkv')
+    elif sp == 0:                                   # hold one frame
         n = f'z{a:.2f}_{hold}'
         if not os.path.exists(f'seg/{n}.mkv'):
             run(['-ss', str(ss), '-i', f, '-vf', f"trim=0:0.05,{vf},setpts=PTS-STARTPTS,fps=60,tpad=stop_mode=clone:stop_duration={hold}",
