@@ -1,0 +1,56 @@
+{
+ "messi": {
+  "src": "/root/.claude/uploads/ad730716-4a29-5bf5-a63a-cceebe7ac2c4/36330ca4-ya_laeeb_messi_rosario.mp4",
+  "t": 18.7,
+  "crop": [
+   0,
+   491,
+   1080,
+   938
+  ],
+  "pre": "scale=1080:1920,"
+ },
+ "iraq": {
+  "src": "/root/.claude/uploads/ad730716-4a29-5bf5-a63a-cceebe7ac2c4/96711a35-ya_laeeb_iraq_tamr_reel.mp4",
+  "t": 29.6,
+  "crop": [
+   0,
+   491,
+   1080,
+   938
+  ],
+  "pre": "scale=1080:1920,"
+ },
+ "eg": {
+  "src": "/home/user/egypt/src/raw.mp4",
+  "t": 299.4,
+  "crop": [
+   644,
+   0,
+   1400,
+   1216
+  ]
+ },
+ "sa": {
+  "src": "/home/user/saudi/src/raw.mp4",
+  "t": 294.3,
+  "crop": [
+   644,
+   0,
+   1400,
+   1216
+  ]
+ },
+ "recclip": {
+  "src": "/root/.claude/uploads/ad730716-4a29-5bf5-a63a-cceebe7ac2c4/ecc74b87-ya_laeeb_jordan_runner_reel.mp4",
+  "t": 28.9,
+  "crop": [
+   0,
+   491,
+   1080,
+   938
+  ],
+  "pre": "scale=1080:1920,",
+  "rec": true
+ }
+}
