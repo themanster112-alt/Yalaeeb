@@ -40,8 +40,8 @@ BIGIDS='A19 C13b C26b C28 P07 P11'.split()
 # flow clips have lips baked in: never let them run past the spoken line
 def _cap(c,d): return max(d+0.35,1.2) if c.startswith('f') else 99
 ACT=[(s,ACTMAP.get(i,'talk'),_cap(ACTMAP.get(i,'talk'),d)) for i,s,d in placed]
-# silent shock just before the hidden player is spotted (the voice follows after it)
-ACT.append((out_t(529.85),'fshock',1.2))
+# silent shock right after he says he spotted the hidden player, then the video moves on
+ACT.append((out_t(531.0)+2.65,'fshock',1.3))
 # small head turns while silent (no voice within the window, no other gesture nearby)
 busy=[(s-1.0,s+d+1.0) for i,s,d in placed]+[(s-0.5,s+3.5) for s,c,m in ACT]
 t=INTRO+4.0
