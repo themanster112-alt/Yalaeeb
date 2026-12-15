@@ -25,7 +25,7 @@
 مين بيربح القلعة؟ 🏰
 
 📲 حمّل «أبطال القلعة» من Google Play وتحدّى الفارس بنفسك:
-[رابط اللعبة على Google Play]
+https://play.google.com/store/apps/details?id=com.castleheroes.game
 
 ⏱️ فصول الحلقة:
 0:00 البداية
@@ -84,7 +84,7 @@
 ---
 
 ## قبل النشر (Checklist)
-1. حط رابط اللعبة على Google Play مكان [رابط اللعبة على Google Play].
+1. حط رابط اللعبة على Google Play مكان https://play.google.com/store/apps/details?id=com.castleheroes.game.
 2. ضيف نفس الرابط بصفحة القناة: Customization ← Basic info ← Links.
 3. ارفع الصورة المصغّرة.
 4. ثبّت التعليق بعد النشر.
