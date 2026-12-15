@@ -75,3 +75,5 @@ morocco/build/music/*.wav
 avatar/gs/f*.mp4
 morocco/build/render.log
 avatar/lib/f*/
+morocco/build/*.log
+morocco/build/render*.log
