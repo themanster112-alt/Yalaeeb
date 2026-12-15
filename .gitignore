@@ -66,3 +66,9 @@ castle/ep/game_p1.mkv
 castle/castle_knight_final.mp4
 rec_1214/*.mp4
 castle/flow/g/src/
+morocco/src/
+morocco/build/seg/
+morocco/build/*.mkv
+morocco/build/cam/
+morocco/*.mp4
+morocco/build/music/*.wav
