@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0,'/home/user/avatar'); from direct_lib import open_mouth
 from segs import *
-A='/home/user/avatar'; ROOM=f'{A}/room_eg'; FPS=30
+A='/home/user/avatar'; ROOM=f'{A}/room_ma'; FPS=30
 T=round(total(),3); N=int(T*FPS); GE=game_end()
 placed=json.load(open('placed.json'))
 # ---- mouth level from voice envelope
@@ -18,21 +18,25 @@ lvl=(np.where(db>-22,2,np.where(db>-32,1,0))*(db>-38)).astype(int)
 for i in range(1,N-1):
     if lvl[i-1]==lvl[i+1]!=lvl[i]: lvl[i]=lvl[i-1]
 # ---- clips
-CL={'idle':('g',0,72),'idle2':('g',132,196),'look':('g',196,252),'think':('g',330,400),'facepalm':('g',400,446),'talk':('g',446,500),'point':('g',588,700),'hype':('g',786,850),'laugh':('g',856,930),'shock':('h',225,300),'cheer':('h',794,856),'point2':('h',1340,1400),'wave':('h',1920,2020)}
-LS={'g':1.0,'h':1.3}
+CL={'idle':('g',0,72),'idle2':('g',132,196),'look':('g',196,252),'think':('g',330,400),'facepalm':('g',400,446),'talk':('g',446,500),'point':('g',588,700),'hype':('g',786,850),'laugh':('g',856,930),'shock':('h',225,300),'cheer':('h',794,856),'point2':('h',1340,1400),'wave':('h',1920,2020),
+    'ftalk':('ftalk',0,240),'fthink':('fthink',0,151),'fshock':('fshock',20,240),'fsad':('fsad',45,240),'fwin':('fwin',0,240),'fbye':('fbye',0,240)}
+LS={'g':1.0,'h':1.3}  # flow libs are filled in below from FLS
+FLS=json.load(open('/home/user/avatar/lib/flow_scale.json')); LS.update(FLS)
 FINDIDS=set()
 for ln in open('lines.tsv',encoding='utf8'):
     i,t,_=ln.rstrip('\n').split('\t')
     try:
         if float(t) in FINDS: FINDIDS.add(i)
     except ValueError: pass
-ACTMAP=dict(H='hype',B01='wave',A01='talk',A03='look',A06='think',A08='talk',X01='talk',X04='point',X07='point2',X09='think',X11='think',
- C01='hype',C02='talk',C05='think',C08='shock',C10='talk',C14='point',C17='think',C18='point',C20='think',C22='cheer',C23='shock',C24='hype',C25='point',
- G01='point2',G02='shock',G03='talk',G04='point2',G05='cheer',S01='talk',S02='laugh',S03='point',S04='laugh',S05='talk',S06='point2',S07='think',S08='point',S09='talk',S10='look',E03='wave')
+ACTMAP=dict(H='hype',B01='wave',B02='ftalk',A01='ftalk',A02='ftalk',A03='ftalk',A04='hype',A08='point2',A11='ftalk',A12='ftalk',A13='ftalk',
+ A16='fthink',A17='ftalk',A18='point2',A19='fwin',A20='ftalk',C01='point2',C04='ftalk',C06='ftalk',C09='point2',C11='fthink',C12='ftalk',C13='hype',
+ C13b='cheer',C15='ftalk',C16='fthink',C17='fthink',C18='fsad',C19='ftalk',C20='ftalk',C21='ftalk',C22='hype',C24='fthink',C25='fthink',
+ C26='fshock',C27='ftalk',C28='fwin',C29='ftalk',P01='ftalk',P02='hype',P03='fsad',P04='fsad',P05='facepalm',P06='ftalk',P07='fwin',
+ P08='ftalk',P09='fsad',P10='fthink',P11='cheer',P12='ftalk',E01='ftalk',E02='ftalk',E03='fbye')
 _rot=['hype','point2','cheer']
 for n,i in enumerate(sorted(FINDIDS,key=lambda x:[p[1] for p in placed if p[0]==x][0])):
     ACTMAP.setdefault(i,_rot[n%3])
-BIGIDS='A10 X07 X12 C08 G02 G05 C19 C21 C22 C23'.split()
+BIGIDS='A19 C13b C26 C28 P07 P11'.split()
 ACT=[(s,ACTMAP.get(i,'talk')) for i,s,d in placed]
 # small head turns while silent (no voice within the window, no other gesture nearby)
 busy=[(s-1.0,s+d+1.0) for i,s,d in placed]+[(s-0.5,s+3.5) for s,c in ACT]
@@ -49,7 +53,8 @@ for i,s,d in placed:
         if BIG and a<=BIG[-1][1]+0.8: BIG[-1]=(BIG[-1][0],max(BIG[-1][1],b))
         else: BIG.append((a,b))
 json.dump({'act':ACT,'big':BIG},open('cam_plan.json','w'))
-SH={n:json.load(open(f'{A}/lib/{n}_shirt.json')) for n in 'gh'}; MO={n:json.load(open(f'{A}/lib/{n}_mouth.json')) for n in 'gh'}
+LIBS=sorted(set(v[0] for v in CL.values()))
+SH={n:json.load(open(f'{A}/lib/{n}_shirt.json')) for n in LIBS}; MO={n:json.load(open(f'{A}/lib/{n}_mouth.json')) for n in LIBS}
 def anchor(c):
     n,s,e=CL[c]; b=np.array([SH[n][i][:2] for i in range(s,e) if SH[n][i]]); return np.median(b[:,0]),np.median(b[:,1])
 ANC={c:anchor(c) for c in CL}
