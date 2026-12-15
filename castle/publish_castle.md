@@ -84,7 +84,7 @@ https://play.google.com/store/apps/details?id=com.castleheroes.game
 ---
 
 ## قبل النشر (Checklist)
-1. حط رابط اللعبة على Google Play مكان https://play.google.com/store/apps/details?id=com.castleheroes.game.
+1. ✅ رابط اللعبة على Google Play انحط بالوصف.
 2. ضيف نفس الرابط بصفحة القناة: Customization ← Basic info ← Links.
 3. ارفع الصورة المصغّرة.
 4. ثبّت التعليق بعد النشر.
