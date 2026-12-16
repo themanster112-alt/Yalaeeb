@@ -5,18 +5,18 @@ D = '/home/user/roblox_update'; FPS = 30; W, H = 1080, 1920
 LINES = [l.split('\t')[0] for l in open(f'{D}/lines.tsv', encoding='utf8')]
 def dur(i): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f'{D}/vo/{i}.wav'], capture_output=True, text=True).stdout)
 WD = {i: json.load(open(f'{D}/vo/{i}.words.json')) for i in LINES}
-PL = []; t = 0.35
-for i in LINES: d = dur(i); PL.append((i, t, d)); t += d + 0.14 + (2.9 if i == 'E1' else 0)
+PL = []; t = 4.75
+for i in LINES: d = dur(i); PL.append((i, t, d)); t += d + 0.14 + 0
 T = round(PL[-1][1] + PL[-1][2] + 2.0, 2); N = int(T * FPS)
 ST = {i: s for i, s, d in PL}
 def wt(i, k): return ST[i] + WD[i][k][1]
 # card events: (time, card, anim)
-E1E = ST['E1'] + dur('E1')
-EV = [(0.05, 'ideas', 'pop'), (ST['E2'] - 0.08, 'pet', 'flip'), (wt('E2', 2) - 0.1, 'shop', 'tilt'),
-      (ST['E3'] - 0.08, 'runner', 'slide'), (wt('E3', 3) - 0.1, 'chase', 'flip'),
+VB = [(0.45 + k * 1.0, 40, y) for k, y in enumerate([150, 370, 590, 860])]
+EV = [(0.05, 'chat', 'pop'), (ST['R2'] - 0.08, 'pet', 'flip'), (wt('R2', 3) - 0.1, 'shop', 'tilt'),
+      (ST['R3'] - 0.08, 'runner', 'slide'), (wt('R3', 4) - 0.1, 'chase', 'flip'),
       (ST['E4'] - 0.08, 'event', 'pop'), (ST['E5'] - 0.08, 'end', 'flip')]
 RINGS = {}
-CHIPS = [('b1', E1E + 0.2, 540, 830), ('b2', E1E + 1.05, 540, 1050), ('b3', E1E + 1.9, 540, 1255)]
+CHIPS = [('done', ST['R1'] - 0.05, 540, 760)]
 C = json.load(open(f'{D}/cards.json'))
 BOXW, BOXH, CY = 900, 1100, 800
 def fit(w, h): s = min(BOXW / w, BOXH / h); return int(w * s) // 2 * 2, int(h * s) // 2 * 2, s
@@ -80,6 +80,19 @@ def card_img(n, lt):
     else:
         if n not in CACHE: CACHE[n] = Image.open(f'{D}/gfx/{n}.png').convert('RGBA')
         im = CACHE[n].copy()
+        if n == 'chat':
+            for k, (t0, bx, by) in enumerate(VB):
+                lt2 = TIME - t0
+                if lt2 <= 0: continue
+                key = ('v', k)
+                if key not in CACHE: CACHE[key] = (Image.open(f'{D}/gfx/v{k + 1}.png').convert('RGBA'), Image.open(f'{D}/gfx/v{k + 1}_p.png').convert('RGBA'))
+                b0, b1 = CACHE[key]; s = 0.55 + 0.45 * backout(lt2 / 0.3, 2.0)
+                pf = (lt2 - 0.25) / 0.85
+                b = b0.copy()
+                if 0 < pf < 1:
+                    w = int(b.width * pf); b.alpha_composite(b1.crop((0, 0, w, b.height)), (0, 0))
+                if s < 0.999: b = b.resize((max(2, int(b.width * s)), max(2, int(b.height * s))), Image.BILINEAR)
+                im.alpha_composite(b, (int(bx + 410 - b.width / 2), int(by + b0.height / 2 - b.height / 2)))
     key = ('m', im.size)
     if key not in CACHE:
         w, h = im.size; m = rr_mask(w, h, 40)
@@ -113,12 +126,13 @@ def render():
     for j, (i, st, d) in enumerate(PL):
         ms = int(st * 1000); fc.append(f'[{j + 1}:a]volume=1.6,adelay={ms}|{ms}[x{j}]'); xs.append(f'[x{j}]')
     fc.append(f"{''.join(xs)}amix=inputs={nv}:normalize=0,apad,atrim=0:{T},asplit[voice][sc]")
-    sfx = [(t0, 'wh') for t0, n, a in EV] + [(t0, 'pop') for n, t0, x, y in CHIPS] + [(t0, 'pop') for t0 in RINGS.values()] + [(EV[5][0] + 0.3, 'ding'), (EV[1][0] + 0.2, 'ding')]
+    sfx = [(t0, 'wh') for t0, n, a in EV] + [(t0, 'pop') for n, t0, x, y in CHIPS] + [(t0, 'pop') for t0 in RINGS.values()] + [(EV[5][0] + 0.3, 'ding'), (ST['R1'], 'ding')] + [(t0, 'msg') for t0, _, _ in VB]
     ds = []
     for j, (a, kind) in enumerate(sfx):
         ms = max(0, int((a - (0.12 if kind == 'wh' else 0)) * 1000))
         if kind == 'wh': src = "anoisesrc=color=pink:d=0.42:a=0.9,bandpass=f=1400:w=1800,afade=t=in:d=0.26:curve=exp,afade=t=out:st=0.26:d=0.16,volume=0.55"
         elif kind == 'pop': src = "aevalsrc='0.5*sin(2*PI*(500+1800*t)*t)*exp(-22*t)':s=48000:d=0.25"
+        elif kind == 'msg': src = "aevalsrc='0.35*sin(2*PI*880*t)*exp(-14*t)*lt(t,0.09)+0.35*sin(2*PI*1320*(t-0.09))*exp(-12*(t-0.09))*gte(t,0.09)':s=48000:d=0.45"
         else: src = "aevalsrc='0.35*sin(2*PI*1320*t)*exp(-6*t)+0.25*sin(2*PI*1980*t)*exp(-8*t)':s=48000:d=0.9"
         fc.append(f"{src},aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[d{j}]"); ds.append(f'[d{j}]')
     fc.append(f"{''.join(ds)}amix=inputs={len(ds)}:normalize=0,apad,atrim=0:{T}[dg]")
