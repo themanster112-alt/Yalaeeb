@@ -95,3 +95,7 @@ roblox_weekly/cap/
 roblox_weekly/*.log
 roblox_weekly/*.mp4
 brand/logo_src.jpg
+roblox_update/cf/
+roblox_update/cap/
+roblox_update/*.log
+roblox_update/*.mp4
