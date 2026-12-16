@@ -1,12 +1,12 @@
 {
  "pet": {
   "src": "/root/.claude/uploads/ad730716-4a29-5bf5-a63a-cceebe7ac2c4/93b992c4-Screenrecorder-20261216-105929.mp4",
-  "t": 43.4,
+  "t": 16.2,
   "crop": [
-   296,
-   0,
-   1000,
-   720
+   500,
+   120,
+   700,
+   500
   ]
  },
  "shop": {

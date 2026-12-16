@@ -31,6 +31,25 @@ const pages = {
   .cm{position:absolute;bottom:80px;left:0;right:0;text-align:center}.cm span{display:inline-block;background:#FFD23F;color:#1a1a2e;font-weight:900;font-size:58px;border-radius:30px;padding:10px 44px}`,
   `<div class="c"><img class="lg" src="${im('logo')}"><div class="q">شو بتحب نضيف<br>ع اللعبة؟ 🤔</div><div class="cm"><span>💬 اكتبلنا بالتعليقات</span></div></div>`, 900, 1100],
 };
+const MSGS = [['لاعب 1','اللعبة حلوة كثير 😍','0:04','#7E57C2'],['لاعب 2','ياريت تضيفوا حيوانات أليفة 🐶','0:06','#26A69A'],['لاعب 3','ليش ما في لاعبين بيهربوا<br>واحنا نلحقهم؟ 🏃','0:07','#EF6C00'],['لاعب 4','امتى الحدث ببلش؟ 📅','0:03','#1E88E5']];
+const vcss = `.w{width:820px;padding:10px 14px;display:flex;flex-direction:row;align-items:flex-start;gap:16px}
+ .av{flex:none;width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;border:4px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+ .b{flex:1;background:#fff;border-radius:10px 40px 40px 40px;padding:18px 26px 20px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+ .nm{font-size:30px;font-weight:900;margin-bottom:6px}.row{display:flex;align-items:center;gap:16px;direction:ltr}
+ .pl{flex:none;width:60px;height:60px;border-radius:50%;background:#25a35a;display:flex;align-items:center;justify-content:center}.tr{width:0;height:0;border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}.pz{width:20px;height:24px;border-left:7px solid #fff;border-right:7px solid #fff}
+ .wv{flex:1;display:flex;align-items:center;gap:5px;height:56px}.wv i{display:block;width:7px;border-radius:4px;background:#b8c0cc}
+ .on .wv i{background:#25a35a}.du{font-size:28px;color:#667;font-weight:700;font-family:sans-serif}
+ .tx{margin-top:6px;font-size:42px;font-weight:900;color:#1a1a2e;line-height:1.35}`;
+function bars(seed){let h='';let x=seed*97;for(let i=0;i<34;i++){x=(x*9301+49297)%233280;const v=12+Math.round((x/233280)*40*Math.abs(Math.sin(i*0.5+seed)));h+=`<i style="height:${v}px"></i>`}return h}
+MSGS.forEach(([nm,tx,du,col],k)=>{
+ for (const on of [false,true]) pages['v'+(k+1)+(on?'_p':'')] = [vcss, `<div class="w ${on?'on':''}"><div class="av" style="background:${col}">🎮</div><div class="b"><div class="row"><div class="pl">${on?'<span class="pz"></span>':'<span class="tr"></span>'}</div><div class="wv">${bars(k+1)}</div><div class="du">${du}</div></div><div class="tx">${tx}</div></div></div>`, 820, k==2?250:200];
+});
+pages.chat = [`.c{width:900px;height:1100px;border-radius:44px;overflow:hidden;position:relative;background:#e9e2d6;background-image:radial-gradient(rgba(0,0,0,.05) 2px,transparent 2px);background-size:34px 34px}
+  .hd{position:absolute;top:0;left:0;right:0;height:130px;background:#1f2b48;display:flex;align-items:center;justify-content:center;gap:16px;color:#fff;font-weight:900;font-size:56px}
+  .hd small{font-size:30px;color:#9fb0d0;font-weight:700}`,
+ `<div class="c"><div class="hd">🎤 رسائلكم<small>· 4 رسائل صوتية</small></div></div>`, 900, 1100];
+pages.done = [`.p{display:inline-block;margin:20px;padding:20px 50px;border-radius:30px;background:#25a35a;border:8px solid #fff;color:#fff;font-weight:900;font-size:84px;transform:rotate(-8deg);box-shadow:0 14px 30px rgba(0,0,0,.5)}`, `<div class="p">✅ عملناها!</div>`, 700, 260];
+
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1080, height: 260 } });
   for (const c of items) {
