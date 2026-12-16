@@ -20,18 +20,20 @@ Action: at the start he has no headset. He reaches down below the frame with bot
 Animate this exact Roblox avatar from the start frame. Keep the same blocky Roblox style, same sitting pose, same size and position in the frame, red beanie, dark messy hair, white shirt with the Jordan flag, red arms, dark pants, and the same black gaming headset with red accents on his head. The microphone arm stays beside his cheek and never covers his mouth. The headset stays on the whole time. Solid pure chroma green background (#00FF00), static camera, no zoom. The face stays a flat 2D Roblox decal: two black oval eyes and a black line mouth. No realistic face, no nose, no teeth, no fingers, blocky hands only. Character stays fully inside the frame. No text, no music.
 ```
 
+مهم: فم الجيمر بنحرّكه إحنا بالمونتاج حسب الصوت (mouth.py)، فبحركات الحكي والاستماع والتلويح الفم لازم يضل ابتسامة مسكّرة ثابتة. الصدمة والضحك بس فيهم فم مفتوح، لأنهم بدون كلام.
+
 بالترتيب حسب الأهمية:
 
 1. حكي (جرّبه أول)
 ```
 [الوصف الأساسي]
-Action: he talks to the viewer in a friendly, excited way like a streamer. The decal mouth opens and closes naturally as if speaking the whole time, small head nods and tilts, one arm moves slightly while explaining.
+Action: he explains something to the viewer in a friendly, excited way like a streamer, small head nods and tilts, one arm moves while explaining. The decal mouth stays a simple closed smile line the whole time, it does not open.
 ```
 
 2. استماع (سكوت)
 ```
 [الوصف الأساسي]
-Action: he listens and focuses on his game. Mouth closed with a small smile, slow gentle nods, small blinks, one hand touches the headset ear cup for a moment, slight body sway. Calm.
+Action: he listens and focuses on his game. The decal mouth stays a simple closed smile line, slow gentle nods, small blinks, one hand touches the headset ear cup for a moment, slight body sway. Calm.
 ```
 
 3. صدمة
@@ -55,7 +57,7 @@ Action: he is disappointed. His shoulders drop, head lowers, the decal mouth tur
 6. تلويح (نهاية الحلقة)
 ```
 [الوصف الأساسي]
-Action: he says goodbye to the viewer. He smiles, waves one blocky hand side to side several times, the decal mouth moves as if saying bye, then gives a thumbs up.
+Action: he says goodbye to the viewer. He waves one blocky hand side to side several times, then gives a thumbs up. The decal mouth stays a simple closed smile line the whole time.
 ```
 
 7. تفكير (اختياري)

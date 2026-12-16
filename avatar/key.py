@@ -23,11 +23,12 @@ while True:
     holes=nd.binary_fill_holes(keep)&~keep
     hl,hk=nd.label(holes); hs=nd.sum(holes,hl,range(1,hk+1))
     for j in range(hk):
-        if hs[j]<700:
+        if hs[j]<4000:
             h=hl==j+1; ring=cv2.dilate(h.astype(np.uint8),np.ones((5,5),np.uint8)).astype(bool)&~h
             wh=(hsv[:,:,1]<50)&(hsv[:,:,2]>150)
             sk=(hsv[:,:,0]>18)&(hsv[:,:,0]<40)&(hsv[:,:,1]>60)&(hsv[:,:,2]>100)
-            if (wh[ring].mean()>0.3 or hs[j]<260) and sk[ring].mean()<0.08 and wh[ring].mean()>0.08: keep[h]=True
+            if hs[j]<700 and (wh[ring].mean()>0.3 or hs[j]<260) and sk[ring].mean()<0.08 and wh[ring].mean()>0.08: keep[h]=True
+            elif hs[j]>=700 and wh[ring].mean()>0.55 and sk[ring].mean()<0.05: keep[h]=True   # green stripe of the Jordan flag on the shirt
     a=keep.astype(np.uint8)*255
     a=cv2.GaussianBlur(a,(3,3),0)
     edge=cv2.dilate(a,np.ones((5,5),np.uint8))>0; edge&=~(cv2.erode(keep.astype(np.uint8),np.ones((5,5),np.uint8))>0)
