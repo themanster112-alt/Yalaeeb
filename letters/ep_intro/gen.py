@@ -1,7 +1,7 @@
 # knight voice lines with character timestamps -> vo/<id>.wav (trimmed) + vo/<id>.words.json
 import json,subprocess,time,os,sys,base64,re
 VID="XStdOGrEnYcHDtPeO41v"; SP=1.0
-def BODY(t): return {"text":t,"model_id":"eleven_v4","voice_settings":{"stability":0.3,"similarity_boost":0.85,"style":0.3,"speed":SP}}
+def BODY(t): return {"text":t,"model_id":"eleven_v4","voice_settings":{"stability":0.5,"similarity_boost":0.85,"style":0.3,"speed":SP}}
 for ln in open(sys.argv[1] if len(sys.argv)>1 else 'lines.tsv',encoding='utf8'):
     i,t=ln.rstrip('\n').split('\t')
     if os.path.exists(f'vo/{i}.wav') and os.path.exists(f'vo/{i}.json') and json.load(open(f'vo/{i}.json'))==BODY(t): continue
