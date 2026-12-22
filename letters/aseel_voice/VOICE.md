@@ -15,3 +15,7 @@ Use these settings for all future Easy Peasy English videos.
 - Do not commit the voice audio (real person's voice): vo/ and samples stay local.
 
 The intro video (letters/ep_intro, stable tone 0.5) was approved as is and is not re-rendered.
+
+## Standing choices (page owner, 22/12/2026)
+- Zoom in/out on the teacher at the start of key lines: use in all future videos.
+- Write scripts in colloquial Levantine (هاد، شي، تاني، مشان، أكتر), not MSA, so the tone is less formal.
