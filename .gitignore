@@ -108,3 +108,9 @@ letters/aseel/k/
 letters/a_aseel/chk/
 letters/a_aseel/page.html
 letters/inbox/
+letters/ep_intro/chk/
+letters/ep_intro/page.html
+letters/ep_intro/mix.wav
+letters/ep_intro/render.log
+letters/ep_intro/vo/*.mp3
+letters/ep_intro/vo/*.ts.json
