@@ -45,5 +45,5 @@ for j,(a,kind) in enumerate(sfx):
     fc.append(f"{src},aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[d{j}]");ds.append(f'[d{j}]')
 fc.append(f"{''.join(ds)}amix=inputs={len(ds)}:normalize=0,apad,atrim=0:{T}[dg]")
 n=len(IDS)
-fc.append(f"[{n}:a]volume=0.14,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{T}[g];[g][sc]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=400[gd];[gd][voice][dg]amix=inputs=3:normalize=0,afade=t=in:d=0.3,afade=t=out:st={T-1.5}:d=1.5,alimiter=limit=0.95[ao]")
+fc.append(f"[{n}:a]volume=0,aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:{T}[g];[g][sc]sidechaincompress=threshold=0.03:ratio=5:attack=30:release=400[gd];[gd][voice][dg]amix=inputs=3:normalize=0,afade=t=in:d=0.3,afade=t=out:st={T-1.5}:d=1.5,alimiter=limit=0.95[ao]")
 subprocess.run(['ffmpeg','-v','error','-y',*ins,'-stream_loop','-1','-i','/home/user/castle/ep/music/m1.mp3','-filter_complex',';'.join(fc),'-map','[ao]','-t',str(T),f'{D}/mix.wav'],check=True);print('audio ok')
