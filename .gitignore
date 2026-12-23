@@ -151,3 +151,4 @@ oman/build/ov/
 oman/build/cam/
 oman/*.mp4
 oman/src/
+oman/build/music/*.wav
