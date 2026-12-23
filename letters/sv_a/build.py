@@ -4,7 +4,7 @@ IDS=[l.split('\t')[0] for l in open(f'{D}/lines.tsv',encoding='utf8')]
 def dur(i):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/vo/{i}.wav'],capture_output=True,text=True).stdout)
 L={};t=0.5
 for k,i in enumerate(IDS):
-    t+=0 if k==0 else (0.7 if i in('V02','V03','V04','V07','V09','V12','V13','V15') else 0.5 if i in('V06','V11') else 0.4)
+    t+=0 if k==0 else (0.7 if i in('V01','V02','V03','V04','V07','V09','V12','V13','V15') else 0.5 if i in('V06','V11') else 0.4)
     d=dur(i);L[i]={'st':round(t,3),'d':d,'words':json.load(open(f'{D}/vo/{i}.words.json'))};t+=d
 T=round(t+2.2,2);N=int(T*FPS)
 def wt(i,k):return round(L[i]['st']+L[i]['words'][k][1],3)
@@ -12,11 +12,11 @@ def st(i):return L[i]['st']
 def fw(i,sub,n=0):
     ws=L[i]['words'];hits=[k for k,w in enumerate(ws) if sub in w[0]]
     return round(L[i]['st']+ws[hits[n]][1],3)
-E={'logo0':0.25,'vow':fw('V02','vowels'),'read':fw('V02','قراءة'),'svs':fw('V03','Short'),'aA':fw('V04','A'),'nm':fw('V05','اسمه'),'snd':fw('V05','صوته…'),
+E={'logo0':round(st('V01')+0.1,3),'hk':st('V00'),'vow':fw('V02','vowels'),'read':fw('V02','قراءة'),'svs':fw('V03','Short'),'aA':fw('V04','A'),'nm':fw('V05','اسمه'),'snd':fw('V05','صوته…'),
  'l0':fw('V06','أَ',0),'l1':fw('V06','أَ',1),'l2':fw('V06','أَ',2),'mv':st('V07'),'ant':fw('V08','نملة'),'fing':fw('V08','حرّكوا'),'m0':fw('V08','أَ',0),'m1':fw('V08','أَ',1),'m2':fw('V08','أَ',2),
  'wh':st('V09'),'note':fw('V11','أَ'),'turn':st('V12'),'cm':st('V13'),'fol':fw('V14','Follow'),'shr':fw('V14','وتشاركوا'),'bye':st('V15')}
 for k in range(5):E[f'w{k}']=round(st('V10')+L['V10']['words'][k][1],3)
-SC=[0]+[round(st(i)-0.15,3) for i in ['V02','V03','V04','V07','V09','V12','V13','V15']]
+SC=[0]+[round(st(i)-0.15,3) for i in ['V01','V02','V03','V04','V07','V09','V12','V13','V15']]
 def pcm(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768
 env=np.zeros(N)

@@ -38,22 +38,27 @@ function pill(label,x,y,p,fill,col='#fff',w=560,h=110,size=54,font=AR){return at
 function ae(x,y,p,size=60,fill=GRN){return at(x,y,p,`<rect x="${-size*1.3}" y="${-size*0.8}" width="${size*2.6}" height="${size*1.6}" rx="${size*0.8}" fill="${fill}" stroke="${OL}" stroke-width="6"/>`+txt('/æ/',0,size*0.36,size,'#fff',LAT))}
 function hl(w,x,y,size,col=OL){return `<text x="${x}" y="${y}" font-family="${LAT}" font-weight="800" font-size="${size}" text-anchor="middle" direction="ltr">`+[...w].map(c=>`<tspan fill="${c==='a'?RED:col}">${c}</tspan>`).join('')+'</text>'}
 function tile(l,x,y,p,fill,col='#fff',s=150){return at(x,y,p,`<rect x="${-s/2}" y="${-s/2}" width="${s}" height="${s}" rx="${s*0.22}" fill="${fill}" stroke="${OL}" stroke-width="7"/>`+txt(l,0,s*0.3,s*0.72,col,LAT))}
-function s0(t){let s='';const p=pop(t,E.logo0,0.6);s+=at(540,450,p,logo(0,0,270,t));s+=aseel('wave',Math.min(0.6+t,5.5),540,1500,0.62,t);return s}
-function s1(t){let s=minilogo(t);const w=pop(t,SC[1]+0.3,0.45);if(w>0)s+=pill('⚠️ صعوبة بتواجه كتير أطفال',540,290,w,RED,'#fff',760,110,46);
+function sh(t){let s=minilogo(t);const p=pop(t,E.hk,0.45);if(p>0)s+=pill('❓ شو الحرف الناقص؟',540,280,p,RED,'#fff',640,110,54);
+ const c=pop(t,E.hk+0.25,0.5);if(c>0)s+=at(540,640,c,card(620,420,`<image href="file:///home/user/letters/sv_a/img/cat.png" x="-280" y="-190" width="560" height="380"/>`,'#fff',10));
+ [['c',330],['',540],['t',750]].forEach(([l,x],i)=>{const q=pop(t,E.hk+0.6+i*0.2,0.4);if(q<=0)return;
+  if(l)s+=tile(l,x,1050,q,'#fff',OL,190);else{const bl=0.5+0.5*Math.sin(t*8);s+=at(x,1050,q,`<rect x="-95" y="-95" width="190" height="190" rx="42" fill="#FFF3D6" stroke="${MU}" stroke-width="10" stroke-dasharray="22 14" opacity="${0.6+0.4*bl}"/>`+txt('?',0,50,140,MU,LAT))}});
+ return s}
+function s0(t){let s='';const p=pop(t,E.logo0,0.6);s+=at(540,450,p,logo(0,0,270,t));s+=aseel('wave',Math.min(0.6+t-SC[1],5.5),540,1500,0.62,t);return s}
+function s1(t){let s=minilogo(t);const w=pop(t,SC[2]+0.3,0.45);if(w>0)s+=pill('⚠️ صعوبة بتواجه كتير أطفال',540,290,w,RED,'#fff',760,110,46);
  const v=pop(t,E.vow-0.1,0.5);if(v>0){s+=at(540,520,v,stroke('Vowels',0,40,130,MU,LAT));
   ['a','e','i','o','u'].forEach((l,i)=>{s+=tile(l,140+i*200,750,pop(t,E.vow+0.15+i*0.15,0.4),'#fff',OL,160)});
   const r=pop(t,E.vow+1.2,0.4);if(r>0)s+=at(540,900,r,txt('حروف العلة',0,20,58,GRN))}
  const q=pop(t,E.read-0.1,0.45);if(q>0)s+=at(540,1150,q,card(820,190,emo('📖',-300,30,100)+txt('قراءة صحيحة',0,18,58,OL)+emo('✅',300,30,80)));return s}
-function s2(t){let s=minilogo(t);const p=pop(t,SC[2]+0.3,0.45);if(p>0)s+=pill('🗺️ رحلة جديدة',540,290,p,MU,OL,460,110,54);
- const lt=t-SC[2];let d='M140,760';for(let i=1;i<5;i++)d+=` Q${140+(i-0.5)*200},${i%2?620:900} ${140+i*200},760`;
+function s2(t){let s=minilogo(t);const p=pop(t,SC[3]+0.3,0.45);if(p>0)s+=pill('🗺️ رحلة جديدة',540,290,p,MU,OL,460,110,54);
+ const lt=t-SC[3];let d='M140,760';for(let i=1;i<5;i++)d+=` Q${140+(i-0.5)*200},${i%2?620:900} ${140+i*200},760`;
  s+=`<path d="${d}" fill="none" stroke="${SG}" stroke-width="14" stroke-dasharray="4 26" stroke-linecap="round" opacity="${Math.min(1,lt*2)}"/>`;
- ['a','e','i','o','u'].forEach((l,i)=>{const q=pop(t,SC[2]+0.6+i*0.3,0.4);if(q<=0)return;const on=i===0;s+=tile(l,140+i*200,760,q*(on?1.1+0.05*Math.sin(t*6):0.9),on?MU:'#fff',on?'#fff':'#B9B59B',150)});
- const st=pop(t,SC[2]+2.4,0.4);if(st>0)s+=at(140,600,st,emo('📍',0,0,90));
+ ['a','e','i','o','u'].forEach((l,i)=>{const q=pop(t,SC[3]+0.6+i*0.3,0.4);if(q<=0)return;const on=i===0;s+=tile(l,140+i*200,760,q*(on?1.1+0.05*Math.sin(t*6):0.9),on?MU:'#fff',on?'#fff':'#B9B59B',150)});
+ const st=pop(t,SC[3]+2.4,0.4);if(st>0)s+=at(140,600,st,emo('📍',0,0,90));
  const v=pop(t,E.svs-0.1,0.5);if(v>0){s+=at(540,1080,v,stroke('Short Vowel',0,0,110,MU,LAT)+stroke('Sounds',0,130,110,MU,LAT))}return s}
-function s3(t){let s=minilogo(t);const f0=pop(t,SC[3]+0.3,0.45);if(f0>0)s+=pill('1️⃣ أول صوت',540,250,f0,MU,OL,420,100,50);const a=pop(t,E.aA-0.1,0.5);if(a>0)s+=at(540,500,a*(1+0.04*Math.sin(t*3)),`<rect x="-260" y="-200" width="520" height="400" rx="60" fill="#fff" stroke="${OL}" stroke-width="10"/>`+txt('A a',0,95,260,RED,LAT));
+function s3(t){let s=minilogo(t);const f0=pop(t,SC[4]+0.3,0.45);if(f0>0)s+=pill('1️⃣ أول صوت',540,250,f0,MU,OL,420,100,50);const a=pop(t,E.aA-0.1,0.5);if(a>0)s+=at(540,500,a*(1+0.04*Math.sin(t*3)),`<rect x="-260" y="-200" width="520" height="400" rx="60" fill="#fff" stroke="${OL}" stroke-width="10"/>`+txt('A a',0,95,260,RED,LAT));
  const n=pop(t,E.nm-0.05,0.45);if(n>0)s+=at(290,880,n,card(420,220,txt('اسم الحرف',0,-40,46,OL)+txt('A',0,70,100,MU,LAT),'#EEEAD3'));
  const d=pop(t,E.snd-0.05,0.45);if(d>0){const known=t>=E.l0-0.05;s+=at(790,880,d,card(420,220,txt('صوت الحرف',0,-40,46,'#fff')+(known?txt('/æ/',0,70,96,'#fff',LAT):txt('?',0,70,100,'#fff',LAT)),GRN))}
- const e=pop(t,SC[3]+0.1+(L.V06.st-SC[3]),0.45);if(t>=L.V06.st-0.1)s+=at(540,1150,e,emo('👂',0,30,100));
+ const e=pop(t,SC[4]+0.1+(L.V06.st-SC[4]),0.45);if(t>=L.V06.st-0.1)s+=at(540,1150,e,emo('👂',0,30,100));
  [E.l0,E.l1,E.l2].forEach((t0,i)=>{const p=pop(t,t0-0.05,0.35);if(p<=0)return;const x=250+i*290;s+=ae(x,1300,p*(1+0.12*Math.exp(-(t-t0)*4)),58);
   const r=(t-t0);if(r<0.8)s+=`<circle cx="${x}" cy="1300" r="${90+r*160}" fill="none" stroke="${MU}" stroke-width="8" opacity="${1-r/0.8}"/>`});return s}
 function antSvg(t,walk){const b=Math.sin(t*14)*walk;let l='';for(let k=0;k<3;k++){const ph=Math.sin(t*14+k*2)*8*walk;l+=`<path d="M${-14+k*16},8 l${-8+ph},26" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/><path d="M${-14+k*16},8 l${8-ph},24" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/>`}
@@ -66,21 +71,10 @@ function walkHand(t,walk){const SK='#F6C9A8',LN='#7A4E33',SH='#E8AE8A';const bob
   `<path d="M-56,-104 q-26,6 -22,26 q6,14 28,6" fill="${SK}" stroke="${LN}" stroke-width="5"/>`+
   `<path d="M10,-150 L40,-232 L118,-206 L86,-128Z" fill="${SK}" stroke="${LN}" stroke-width="6" stroke-linejoin="round"/>`+
   `<path d="M34,-224 L46,-258 L132,-228 L120,-196Z" fill="#F5C518" stroke="${OL}" stroke-width="6" stroke-linejoin="round"/></g>`;return o}
-function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);if(p>0)s+=pill('🐜 حركة النملة',540,280,p,MU,OL,480,110,54);
+function s4(t){let s=minilogo(t);const lt=t-SC[5];const p=pop(t,E.mv+0.2,0.45);if(p>0)s+=pill('🐜 حركة النملة',540,280,p,MU,OL,480,110,54);
  const a=pop(t,E.ant-0.3,0.5);
- if(a>0){const SK='#F6C9A8',SH='#E8AE8A',LN='#7A4E33';let arm='';
-  const fing=(yc,xe,h)=>`<path d="M-320,${yc-h/2} L${xe+h/2},${yc-h/2} A${h/2},${h/2} 0 0 0 ${xe+h/2},${yc+h/2} L-320,${yc+h/2}Z" fill="${SK}" stroke="${LN}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="${xe+h/2+4}" cy="${yc-h/2+8}" rx="11" ry="6" fill="#FBE3D3" stroke="${SH}" stroke-width="2"/>`;
-  arm+=`<path d="M-200,-44 C-100,-52 120,-70 250,-66 L250,66 C120,62 -100,50 -200,46Z" fill="${SK}" stroke="${LN}" stroke-width="6"/>`;
-  arm+=`<path d="M-190,24 C-90,30 120,40 248,44 L248,64 C120,60 -100,48 -190,44Z" fill="${SH}"/>`;
-  arm+=fing(30,-452,32)+fing(4,-476,32)+fing(-22,-470,32)+fing(-46,-446,30);
-  arm+=`<path d="M-190,-52 C-260,-66 -330,-66 -350,-40 C-366,-10 -356,34 -320,48 C-280,58 -230,54 -190,48Z" fill="${SK}" stroke="${LN}" stroke-width="6"/>`;
-  arm+=`<path d="M-215,34 C-265,70 -340,86 -384,76 C-402,70 -398,52 -380,50 C-345,46 -295,36 -255,10" fill="${SK}" stroke="${LN}" stroke-width="5" stroke-linejoin="round"/>`;
-  arm+=`<path d="M-336,-36 q-8,8 0,16 M-340,-8 q-8,8 0,16" stroke="${SH}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  arm+=`<path d="M230,-86 C300,-92 380,-90 420,-84 L420,84 C380,90 300,92 230,86 C214,40 214,-40 230,-86Z" fill="#F5C518" stroke="${OL}" stroke-width="7"/>`;
-  arm+=`<path d="M232,-86 C218,-40 218,40 232,86" stroke="#E0A800" stroke-width="10" fill="none"/>`+`<path d="M330,-40 l8,16 18,2 -13,12 4,18 -17,-9 -17,9 4,-18 -13,-12 18,-2Z" fill="#fff"/>`;
-  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=120-q*360;const walking=t>t0&&q<1?1:0;
-  arm+=at(ax,-58,1.3,walkHand(t,walking));
-  s+=at(540,675,a*0.78,card(960,560,`<g transform="translate(30,125) scale(0.95)">${arm}</g>`,'#FFFDF5',10))}
+ if(a>0){const f=1+Math.round(pp(Math.max(0,t-E.ant+0.3)*24,95));
+  s+=at(540,675,a*0.78,card(960,560,`<image href="file:///home/user/letters/sv_a/img/act/${String(f).padStart(4,'0')}.jpg" x="-450" y="-253" width="900" height="506"/>`,'#FEF8E8',10))}
  [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(300+i*240,415-q*40,pop(t,t0-0.05,0.3),70)+'</g>'});
  s+=aseel('explain',TALK(lt),540,1500,0.5,t);return s}
 const WS=[['apple',290,520],['ant',790,520],['cat',290,905],['bag',790,905],['hat',540,1285]];
@@ -88,7 +82,7 @@ function s5(t){let s=minilogo(t);const h=pop(t,E.wh+0.2,0.45);if(h>0)s+=at(540,2
  const nt=t>=E.note-0.05;
  WS.forEach(([w,x,y],i)=>{const t0=E['w'+i];const p=pop(t,t0-0.08,0.45);if(p<=0)return;const on=!nt&&t>=t0-0.08&&(i==4||t<E['w'+(i+1)]-0.08);
   const pul=nt?1+0.06*Math.max(0,Math.sin((t-E.note-i*0.15)*8))*Math.exp(-(t-E.note)*1.2):1;
-  s+=at(x,y,p*(on?1.06:1)*pul,card(440,350,`<image href="file:///home/user/letters/sv_a/img/${w}.png" x="-200" y="-160" width="400" height="200"/>`+hl(w,0,125,90),'#fff',on||nt?12:8,nt?GRN:on?MU:OL))});return s}
+  s+=at(x,y,p*(on?1.06:1)*pul,card(440,350,`<image href="file:///home/user/letters/sv_a/img/${w}.png" x="-200" y="-160" width="400" height="200"/>`+(w==='cat'&&t<E.w2+0.45?`<text x="0" y="125" font-family="${LAT}" font-weight="800" font-size="90" text-anchor="middle" direction="ltr" fill="${OL}">c _ t</text>`:(w==='cat'&&t<E.w2+0.9?`<g transform="translate(0,${-40*(1-ease((t-E.w2-0.45)/0.45))})">${hl(w,0,125,90)}</g>`:hl(w,0,125,90))),'#fff',on||nt?12:8,nt?GRN:on?MU:OL))});return s}
 function s6(t){let s=minilogo(t);const p=pop(t,E.turn,0.45);if(p>0)s+=pill('✍️ دوركم!',540,330,p*(1+0.04*Math.sin(t*6)),RED,'#fff',420,120,62);
  ['?','a','?'].forEach((l,i)=>{const q=pop(t,E.turn+0.8+i*0.2,0.4);if(q>0)s+=tile(l,300+i*240,640,q,i==1?'#fff':SG,i==1?RED:OL,200)});
  const a=pop(t,E.turn+2.4,0.4);if(a>0)s+=ae(540,900,a,64);
@@ -96,12 +90,12 @@ function s6(t){let s=minilogo(t);const p=pop(t,E.turn,0.45);if(p>0)s+=pill('✍�
 function s7(t){let s=minilogo(t);const c=pop(t,E.cm-0.05,0.45);if(c>0)s+=pill('💬 اكتبولي بالتعليقات',540,300,c,BL,'#fff',700,110,52);
  const f=pop(t,E.fol-0.05,0.45);if(f>0)s+=pill('👍 Follow',300,500,f*(1+0.04*Math.sin(t*6)),BL,'#fff',420,130,64,LAT);
  const h=pop(t,E.shr-0.05,0.45);if(h>0)s+=pill('↗️ شاركوا الفيديو',780,500,h,GRN,'#fff',440,130,48);
- s+=aseel('explain',TALK(t-SC[7]),540,1500,0.6,t);return s}
-function s8(t){let s='';const lt=t-SC[8];s+=at(540,420,pop(t,SC[8]+0.1,0.6),logo(0,0,240,t));
+ s+=aseel('explain',TALK(t-SC[8]),540,1500,0.6,t);return s}
+function s8(t){let s='';const lt=t-SC[9];s+=at(540,420,pop(t,SC[9]+0.1,0.6),logo(0,0,240,t));
  const b=pop(t,E.bye+0.1,0.45);if(b>0)s+=at(540,770,b,stroke('Bye! 👋',0,30,110,MU,LAT));
  for(let i=0;i<30;i++){const x=(i*137)%W,sp=180+(i*53)%160,y=((lt*sp)+(i*97)%400)-200;if(y>H-440)continue;s+=`<rect x="${x}" y="${y}" width="20" height="30" rx="6" fill="${[MU,OL,PK,'#8FB573'][i%4]}" transform="rotate(${lt*200+i*40} ${x+10} ${y+15})"/>`}
  s+=aseel('wave',1.0+lt,540,1500,0.56,t);return s}
-const SCN=[s0,s1,s2,s3,s4,s5,s6,s7,s8];
+const SCN=[sh,s0,s1,s2,s3,s4,s5,s6,s7,s8];
 const PUNCH=['V07','V13'].map(i=>L[i].st-0.1);
 function zoomEnv(t){let e=0;PUNCH.forEach(p=>{const d=t-p;if(d<0||d>1.6)return;const v=d<0.3?ease(d/0.3):d<0.9?1:1-ease((d-0.9)/0.7);e=Math.max(e,v)});return e}
 const CH=[];Object.keys(L).forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach((w,k)=>{cur.push([w[0].replace(/أَ/g,'/æ/'),ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,]$/.test(w[0])){CH.push(cur);cur=[]}});if(cur.length)CH.push(cur)});
