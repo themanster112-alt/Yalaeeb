@@ -140,3 +140,6 @@ letters/sv_a/page.html
 letters/sv_a/mix.wav
 letters/sv_a/render.log
 letters/sv_a/mix_nomusic.wav
+moallemi/vo/
+moallemi/mix_*.wav
+moallemi/*.mp4
