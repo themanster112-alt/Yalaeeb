@@ -21,7 +21,7 @@ for b in range(int(T/bar)+1):
         if a>=N:break
         m=c[[0,1,2,1,0,2,1,2][k]]+12;L=min(N-a,int(0.6*SR));tt=np.arange(L)/SR
         mus[a:a+L]+=0.06*np.exp(-tt*7)*(np.sin(2*np.pi*hz(m)*tt)+0.4*np.sin(4*np.pi*hz(m)*tt))
-mus*=np.minimum(1,t/1.0)*np.clip((T-t)/1.5,0,1)
+mus*=0.55*np.minimum(1,t/1.0)*np.clip((T-t)/1.5,0,1)
 voice=np.zeros(N)
 fit={'M1':3.7,'M2':4.75,'M3':4.75,'M4':4.75,'M5':4.75,'M6':2.65,'M7':4.3}
 tag=sys.argv[1]
