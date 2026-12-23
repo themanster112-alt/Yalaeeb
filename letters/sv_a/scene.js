@@ -56,9 +56,19 @@ function s3(t){let s=minilogo(t);const f0=pop(t,SC[3]+0.3,0.45);if(f0>0)s+=pill(
  const e=pop(t,SC[3]+0.1+(L.V06.st-SC[3]),0.45);if(t>=L.V06.st-0.1)s+=at(540,1150,e,emo('👂',0,30,100));
  [E.l0,E.l1,E.l2].forEach((t0,i)=>{const p=pop(t,t0-0.05,0.35);if(p<=0)return;const x=250+i*290;s+=ae(x,1300,p*(1+0.12*Math.exp(-(t-t0)*4)),58);
   const r=(t-t0);if(r<0.8)s+=`<circle cx="${x}" cy="1300" r="${90+r*160}" fill="none" stroke="${MU}" stroke-width="8" opacity="${1-r/0.8}"/>`});return s}
+function antSvg(t,walk){const b=Math.sin(t*14)*walk;let l='';for(let k=0;k<3;k++){const ph=Math.sin(t*14+k*2)*8*walk;l+=`<path d="M${-14+k*16},8 l${-8+ph},26" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/><path d="M${-14+k*16},8 l${8-ph},24" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/>`}
+ return `<g transform="translate(0,${-Math.abs(b)*3})">${l}<ellipse cx="34" cy="0" rx="30" ry="22" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/><circle cx="0" cy="2" r="14" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/><circle cx="-30" cy="-6" r="22" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/>`+
+ `<circle cx="-38" cy="-12" r="7" fill="#fff"/><circle cx="-40" cy="-12" r="3.5" fill="#222"/><path d="M-40,4 q6,6 12,0" stroke="#5A2A12" stroke-width="3" fill="none"/><path d="M-36,-26 q-10,-24 -24,-26 M-24,-26 q2,-26 -8,-34" stroke="#5A2A12" stroke-width="4" fill="none" stroke-linecap="round"/></g>`}
 function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);if(p>0)s+=pill('🐜 حركة النملة',540,280,p,MU,OL,480,110,54);
- s+=aseel('ants',0.3+pp(lt,5.9),540,1500,0.8,t);
- [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(220+i*320,560-q*140,pop(t,t0-0.05,0.3),80)+'</g>'});return s}
+ const a=pop(t,E.ant-0.3,0.5);
+ if(a>0){let arm=`<rect x="-280" y="-62" width="580" height="124" rx="62" fill="#F6C9A8" stroke="${OL}" stroke-width="7"/>`+
+   `<rect x="230" y="-80" width="170" height="160" rx="40" fill="#F5C518" stroke="${OL}" stroke-width="7"/>`+
+   `<g transform="translate(-300,0)"><ellipse rx="85" ry="72" fill="#F6C9A8" stroke="${OL}" stroke-width="7"/>${[-45,-15,15,45].map(y=>`<rect x="-150" y="${y-14}" width="90" height="28" rx="14" fill="#F6C9A8" stroke="${OL}" stroke-width="6"/>`).join('')}</g>`;
+  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=170-q*400;const walking=t>t0&&q<1?1:0;
+  arm+=at(ax,-118,1.7,antSvg(t,walking));
+  s+=at(600,680,a,arm)}
+ [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(260+i*280,460-q*90,pop(t,t0-0.05,0.3),70)+'</g>'});
+ s+=aseel('explain',TALK(lt),540,1500,0.5,t);return s}
 const WS=[['apple',290,520],['ant',790,520],['cat',290,905],['bag',790,905],['hat',540,1285]];
 function s5(t){let s=minilogo(t);const h=pop(t,E.wh+0.2,0.45);if(h>0)s+=at(540,250,h,`<rect x="-330" y="-55" width="660" height="110" rx="55" fill="${MU}" stroke="${OL}" stroke-width="6"/>`+txt('كلمات فيها صوت',70,20,50,OL)+txt('/æ/',-230,20,56,'#fff',LAT));
  const nt=t>=E.note-0.05;
