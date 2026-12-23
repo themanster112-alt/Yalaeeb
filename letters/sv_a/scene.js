@@ -66,8 +66,8 @@ function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);i
    `<g transform="translate(-300,0)"><ellipse rx="85" ry="72" fill="#F6C9A8" stroke="${OL}" stroke-width="7"/>${[-45,-15,15,45].map(y=>`<rect x="-150" y="${y-14}" width="90" height="28" rx="14" fill="#F6C9A8" stroke="${OL}" stroke-width="6"/>`).join('')}</g>`;
   const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=170-q*400;const walking=t>t0&&q<1?1:0;
   arm+=at(ax,-118,1.7,antSvg(t,walking));
-  s+=at(600,680,a,arm)}
- [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(260+i*280,460-q*90,pop(t,t0-0.05,0.3),70)+'</g>'});
+  s+=at(540,730,a,card(960,430,`<g transform="translate(30,62) scale(0.95)">${arm}</g>`,'#FFFDF5',10))}
+ [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(260+i*280,440-q*60,pop(t,t0-0.05,0.3),70)+'</g>'});
  s+=aseel('explain',TALK(lt),540,1500,0.5,t);return s}
 const WS=[['apple',290,520],['ant',790,520],['cat',290,905],['bag',790,905],['hat',540,1285]];
 function s5(t){let s=minilogo(t);const h=pop(t,E.wh+0.2,0.45);if(h>0)s+=at(540,250,h,`<rect x="-330" y="-55" width="660" height="110" rx="55" fill="${MU}" stroke="${OL}" stroke-width="6"/>`+txt('كلمات فيها صوت',70,20,50,OL)+txt('/æ/',-230,20,56,'#fff',LAT));
