@@ -59,6 +59,13 @@ function s3(t){let s=minilogo(t);const f0=pop(t,SC[3]+0.3,0.45);if(f0>0)s+=pill(
 function antSvg(t,walk){const b=Math.sin(t*14)*walk;let l='';for(let k=0;k<3;k++){const ph=Math.sin(t*14+k*2)*8*walk;l+=`<path d="M${-14+k*16},8 l${-8+ph},26" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/><path d="M${-14+k*16},8 l${8-ph},24" stroke="#5A2A12" stroke-width="5" stroke-linecap="round"/>`}
  return `<g transform="translate(0,${-Math.abs(b)*3})">${l}<ellipse cx="34" cy="0" rx="30" ry="22" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/><circle cx="0" cy="2" r="14" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/><circle cx="-30" cy="-6" r="22" fill="#9C4A22" stroke="#5A2A12" stroke-width="4"/>`+
  `<circle cx="-38" cy="-12" r="7" fill="#fff"/><circle cx="-40" cy="-12" r="3.5" fill="#222"/><path d="M-40,4 q6,6 12,0" stroke="#5A2A12" stroke-width="3" fill="none"/><path d="M-36,-26 q-10,-24 -24,-26 M-24,-26 q2,-26 -8,-34" stroke="#5A2A12" stroke-width="4" fill="none" stroke-linecap="round"/></g>`}
+function walkHand(t,walk){const SK='#F6C9A8',LN='#7A4E33',SH='#E8AE8A';const bob=Math.abs(Math.sin(t*12))*6*walk;let o='';
+ [0,1].forEach(k=>{const ang=Math.sin(t*12+k*Math.PI)*22*walk;const x=k?14:-18;o+=`<g transform="translate(${x},-62) rotate(${ang})"><rect x="-14" y="0" width="28" height="66" rx="14" fill="${k?SK:SH}" stroke="${LN}" stroke-width="5"/><ellipse cx="0" cy="56" rx="8" ry="5" fill="#FBE3D3"/></g>`});
+ o+=`<g transform="translate(0,${-bob})"><path d="M-62,-80 C-70,-130 -20,-158 30,-150 C78,-142 90,-100 70,-70 C56,-50 -40,-46 -62,-80Z" fill="${SK}" stroke="${LN}" stroke-width="6"/>`+
+  `<path d="M58,-78 q22,-4 24,14 q-2,16 -24,12 M48,-60 q20,2 18,18 q-6,12 -24,6" fill="${SK}" stroke="${LN}" stroke-width="5"/>`+
+  `<path d="M-56,-104 q-26,6 -22,26 q6,14 28,6" fill="${SK}" stroke="${LN}" stroke-width="5"/>`+
+  `<path d="M10,-150 L40,-232 L118,-206 L86,-128Z" fill="${SK}" stroke="${LN}" stroke-width="6" stroke-linejoin="round"/>`+
+  `<path d="M34,-224 L46,-258 L132,-228 L120,-196Z" fill="#F5C518" stroke="${OL}" stroke-width="6" stroke-linejoin="round"/></g>`;return o}
 function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);if(p>0)s+=pill('🐜 حركة النملة',540,280,p,MU,OL,480,110,54);
  const a=pop(t,E.ant-0.3,0.5);
  if(a>0){const SK='#F6C9A8',SH='#E8AE8A',LN='#7A4E33';let arm='';
@@ -71,10 +78,10 @@ function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);i
   arm+=`<path d="M-336,-36 q-8,8 0,16 M-340,-8 q-8,8 0,16" stroke="${SH}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
   arm+=`<path d="M230,-86 C300,-92 380,-90 420,-84 L420,84 C380,90 300,92 230,86 C214,40 214,-40 230,-86Z" fill="#F5C518" stroke="${OL}" stroke-width="7"/>`;
   arm+=`<path d="M232,-86 C218,-40 218,40 232,86" stroke="#E0A800" stroke-width="10" fill="none"/>`+`<path d="M330,-40 l8,16 18,2 -13,12 4,18 -17,-9 -17,9 4,-18 -13,-12 18,-2Z" fill="#fff"/>`;
-  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=150-q*460;const walking=t>t0&&q<1?1:0;
-  arm+=at(ax,-112,1.6,antSvg(t,walking));
-  s+=at(540,700,a*0.78,card(960,430,`<g transform="translate(30,62) scale(0.95)">${arm}</g>`,'#FFFDF5',10))}
- [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(300+i*240,470-q*60,pop(t,t0-0.05,0.3),70)+'</g>'});
+  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=120-q*360;const walking=t>t0&&q<1?1:0;
+  arm+=at(ax,-58,1.3,walkHand(t,walking));
+  s+=at(540,675,a*0.78,card(960,560,`<g transform="translate(30,125) scale(0.95)">${arm}</g>`,'#FFFDF5',10))}
+ [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(300+i*240,415-q*40,pop(t,t0-0.05,0.3),70)+'</g>'});
  s+=aseel('explain',TALK(lt),540,1500,0.5,t);return s}
 const WS=[['apple',290,520],['ant',790,520],['cat',290,905],['bag',790,905],['hat',540,1285]];
 function s5(t){let s=minilogo(t);const h=pop(t,E.wh+0.2,0.45);if(h>0)s+=at(540,250,h,`<rect x="-330" y="-55" width="660" height="110" rx="55" fill="${MU}" stroke="${OL}" stroke-width="6"/>`+txt('كلمات فيها صوت',70,20,50,OL)+txt('/æ/',-230,20,56,'#fff',LAT));
