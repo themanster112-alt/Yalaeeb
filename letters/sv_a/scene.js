@@ -61,11 +61,18 @@ function antSvg(t,walk){const b=Math.sin(t*14)*walk;let l='';for(let k=0;k<3;k++
  `<circle cx="-38" cy="-12" r="7" fill="#fff"/><circle cx="-40" cy="-12" r="3.5" fill="#222"/><path d="M-40,4 q6,6 12,0" stroke="#5A2A12" stroke-width="3" fill="none"/><path d="M-36,-26 q-10,-24 -24,-26 M-24,-26 q2,-26 -8,-34" stroke="#5A2A12" stroke-width="4" fill="none" stroke-linecap="round"/></g>`}
 function s4(t){let s=minilogo(t);const lt=t-SC[4];const p=pop(t,E.mv+0.2,0.45);if(p>0)s+=pill('🐜 حركة النملة',540,280,p,MU,OL,480,110,54);
  const a=pop(t,E.ant-0.3,0.5);
- if(a>0){let arm=`<rect x="-280" y="-62" width="580" height="124" rx="62" fill="#F6C9A8" stroke="${OL}" stroke-width="7"/>`+
-   `<rect x="230" y="-80" width="170" height="160" rx="40" fill="#F5C518" stroke="${OL}" stroke-width="7"/>`+
-   `<g transform="translate(-300,0)"><ellipse rx="85" ry="72" fill="#F6C9A8" stroke="${OL}" stroke-width="7"/>${[-45,-15,15,45].map(y=>`<rect x="-150" y="${y-14}" width="90" height="28" rx="14" fill="#F6C9A8" stroke="${OL}" stroke-width="6"/>`).join('')}</g>`;
-  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=170-q*400;const walking=t>t0&&q<1?1:0;
-  arm+=at(ax,-118,1.7,antSvg(t,walking));
+ if(a>0){const SK='#F6C9A8',SH='#E8AE8A',LN='#7A4E33';let arm='';
+  const fing=(yc,xe,h)=>`<path d="M-320,${yc-h/2} L${xe+h/2},${yc-h/2} A${h/2},${h/2} 0 0 0 ${xe+h/2},${yc+h/2} L-320,${yc+h/2}Z" fill="${SK}" stroke="${LN}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="${xe+h/2+4}" cy="${yc-h/2+8}" rx="11" ry="6" fill="#FBE3D3" stroke="${SH}" stroke-width="2"/>`;
+  arm+=`<path d="M-200,-44 C-100,-52 120,-70 250,-66 L250,66 C120,62 -100,50 -200,46Z" fill="${SK}" stroke="${LN}" stroke-width="6"/>`;
+  arm+=`<path d="M-190,24 C-90,30 120,40 248,44 L248,64 C120,60 -100,48 -190,44Z" fill="${SH}"/>`;
+  arm+=fing(30,-452,32)+fing(4,-476,32)+fing(-22,-470,32)+fing(-46,-446,30);
+  arm+=`<path d="M-190,-52 C-260,-66 -330,-66 -350,-40 C-366,-10 -356,34 -320,48 C-280,58 -230,54 -190,48Z" fill="${SK}" stroke="${LN}" stroke-width="6"/>`;
+  arm+=`<path d="M-215,34 C-265,70 -340,86 -384,76 C-402,70 -398,52 -380,50 C-345,46 -295,36 -255,10" fill="${SK}" stroke="${LN}" stroke-width="5" stroke-linejoin="round"/>`;
+  arm+=`<path d="M-336,-36 q-8,8 0,16 M-340,-8 q-8,8 0,16" stroke="${SH}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  arm+=`<path d="M230,-86 C300,-92 380,-90 420,-84 L420,84 C380,90 300,92 230,86 C214,40 214,-40 230,-86Z" fill="#F5C518" stroke="${OL}" stroke-width="7"/>`;
+  arm+=`<path d="M232,-86 C218,-40 218,40 232,86" stroke="#E0A800" stroke-width="10" fill="none"/>`+`<path d="M330,-40 l8,16 18,2 -13,12 4,18 -17,-9 -17,9 4,-18 -13,-12 18,-2Z" fill="#fff"/>`;
+  const t0=E.ant,t1=L.V08.st+L.V08.d;const q=Math.max(0,Math.min(1,(t-t0)/(t1-t0)));const ax=150-q*460;const walking=t>t0&&q<1?1:0;
+  arm+=at(ax,-112,1.6,antSvg(t,walking));
   s+=at(540,700,a*0.78,card(960,430,`<g transform="translate(30,62) scale(0.95)">${arm}</g>`,'#FFFDF5',10))}
  [E.m0,E.m1,E.m2].forEach((t0,i)=>{const r=t-t0;if(r<-0.05||r>1.4)return;const q=Math.max(0,r)/1.4;s+=`<g opacity="${q<0.75?1:(1-q)*4}">`+ae(300+i*240,470-q*60,pop(t,t0-0.05,0.3),70)+'</g>'});
  s+=aseel('explain',TALK(lt),540,1500,0.5,t);return s}
