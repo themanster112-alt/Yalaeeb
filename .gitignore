@@ -144,3 +144,10 @@ moallemi/vo/
 moallemi/mix_*.wav
 moallemi/*.mp4
 yalaeeb_in/
+oman/build/*.mkv
+oman/build/vo/
+oman/build/seg/
+oman/build/ov/
+oman/build/cam/
+oman/*.mp4
+oman/src/
