@@ -158,3 +158,8 @@ letters/sv_e/vo/
 letters/sv_e/img/
 letters/sv_e/*.wav
 letters/sv_e/*.mp4
+letters/sv_e/test/
+letters/sv_e/chk/
+letters/sv_e/page.html
+letters/sv_e/render.log
+letters/sv_e/gen.log
