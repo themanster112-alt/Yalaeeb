@@ -13,7 +13,7 @@ def en(i):return round(L[i]['st']+L[i]['d'],3)
 def fw(i,sub,n=0):
     ws=L[i]['words'];hits=[k for k,w in enumerate(ws) if sub in w[0]]
     return round(L[i]['st']+ws[hits[n]][1],3)
-E={'p0':st('P0'),'psyl':[round(st('P0')+w[1],3) for w in L['P0']['words']],'bad':st('P1'),'hk':st('H'),'ser':fw('V1','لا',1),'chq':fw('CH','أي'),'cm':fw('CH','اكتبولنا'),'cd':round(en('CH')+0.3,3),'fol':fw('E1','تابعونا'),'bye':st('E2')}
+E={'p0':st('P0'),'psyl':[round(st('P0')+w[1],3) for w in L['P0']['words']],'bad':st('P1'),'hk':st('H'),'ser':fw('V1','Easy'),'chq':fw('CH','أي'),'cm':fw('CH','اكتبولنا'),'cd':round(en('CH')+0.3,3),'fol':fw('E1','تابعونا'),'bye':st('E2')}
 for p in 'ABC':
     E[p+'0']=st(p+'1');E[p+'x']=st(p+'X');E[p+'ok']=fw(p+'2','الصح')+0.0;E[p+'w']=round(L[p+'2']['st']+[w for w in L[p+'2']['words'] if any(c.isascii() and c.isalpha() for c in w[0])][0][1],3);E[p+'sl']=fw(p+'2','حرف')
     E[p+'syl']=[round(st(p+'X')+w[1],3) for w in L[p+'X']['words']]
