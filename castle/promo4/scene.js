@@ -54,7 +54,7 @@ function guy(id,x,y,s,o,t){const c=CH[id];const [L1,R1]=POSE[o.pose||'idle'](t);
  g+=`<g transform="rotate(${hr} 0 -470)">${h}</g>`;
  return `<g transform="translate(${x},${y+bob}) scale(${s})">${g}</g>`}
 // ---------------- layout
-const CLIP0=L.A2.st-0.25,CLIP1=L.B6.st-0.2;
+const CLIP0=L.A2.st-0.25,CLIP1=L.A7.st-0.2;
 function lay(t){return ease((t-CLIP0)/0.5)}
 function bg(t){let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NV}"/><stop offset="1" stop-color="${NV2}"/></linearGradient><radialGradient id="gl" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stop-color="${GD}" stop-opacity="0.18"/><stop offset="1" stop-color="${GD}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#gl)"/>`;
  for(let i=0;i<40;i++){const x=(i*233)%W,y=(i*389)%1300,a=0.25+0.35*(0.5+0.5*Math.sin(t*2+i));s+=`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="${GD2}" opacity="${a}"/>`}
@@ -93,12 +93,12 @@ function topL(t){let s='';const li=lineAt(t);
  [['B2','👦','صغار','🧔','كبار'],['B3','🧍','لحالك','👥','مع صحابك'],['B4','📵','بدون إنترنت','🌐','أونلاين']].forEach(([i,a1,l1,b1,l2])=>{if(t>=L[i].st-0.1&&t<L[i].st+L[i].d+0.3){s+=pair(t,L[i].st,a1,l1,b1,l2);s+=xstamp(t,L[i].st+L[i].d-0.6)}});
  if(t>=L.B5.st-0.1&&t<CLIP0+0.3){const p=pop(t,L.B5.st,0.45);s+=at(540,420,p,emo('⏰',0,40,170)+stroke('اصحى يا حبيبي!',0,220,90,GD2));const q=pop(t,L.B5.st+1.6,0.45);if(q>0)s+=at(540,780,q,`<rect x="-440" y="-80" width="880" height="160" rx="40" fill="${RED}" stroke="${INK}" stroke-width="8"/>`+txt('ما في إشي اسمه لعبة عائلية!',0,22,56,'#fff'))}
  // end
- if(t>=L.B6.st-0.1){const p=pop(t,L.B6.st+0.1,0.45);if(t<L.A7.st-0.1)s+=at(540,780,p,emo('😳',0,60,300));
+ if(t>=L.A7.st-0.1){
   const g=pop(t,L.A7.st,0.5);if(g>0){s+=at(540,620,g*1.3,castleIcon())+at(540,1000,pop(t,L.A7.st+0.25,0.45),stroke('حمّل أبطال القلعة الآن',0,0,78,GD2))+at(540,1190,pop(t,L.A7.st+0.5,0.45)*(1+0.03*Math.sin(t*6)),gplay())}}
  return s}
 function castleIcon(){return `<rect x="-150" y="-150" width="300" height="300" rx="66" fill="${NV2}" stroke="${GD}" stroke-width="10"/><path d="M-100,90 L-100,-30 L-70,-30 L-70,-60 L-45,-60 L-45,-30 L-20,-30 L-20,-90 L0,-115 L20,-90 L20,-30 L45,-30 L45,-60 L70,-60 L70,-30 L100,-30 L100,90Z" fill="${GD}" stroke="${INK}" stroke-width="6"/><path d="M-26,90 L-26,30 Q0,0 26,30 L26,90Z" fill="${INK}"/>`}
 function gplay(){return `<rect x="-300" y="-70" width="600" height="140" rx="30" fill="#000" stroke="${GD}" stroke-width="5"/><path d="M-250,-40 L-250,40 L-180,0Z" fill="${GRN}"/><path d="M-250,-40 L-180,0 L-205,14Z" fill="#4FA3E0"/>`+txt('GET IT ON',40,-12,28,'#ddd',LAT)+txt('Google Play',40,40,54,'#fff',LAT)}
-function clipLayer(t){const k=lay(t)*(1-ease((t-L.B6.st+0.15)/0.35));if(k<=0)return '';let s='';
+function clipLayer(t){const k=lay(t)*(1-ease((t-L.A7.st+0.15)/0.35));if(k<=0)return '';let s='';
  const hd=pop(t,CLIP0+0.2,0.45);if(hd>0)s+=at(540,85,hd,stroke('🏰 أبطال القلعة',0,22,62,GD2));
  if(t<E.tv0-0.1){s+=rect(t,clipImg(t),k);
   s+=chip('✅ لحالك',540,1500,pop(t,E.solo-0.05,0.4)*(t<L.A4.st-0.2?1:0),GRN);
@@ -113,8 +113,8 @@ function chars(t){const k=lay(t);const s=1-0.4*k;const li=lineAt(t);const sp=li?
  if(li==='B1'&&t<L.B1.st+1.5){oB.pose='laugh';oB.m=0}
  if(['B1','B2','B3','B4','B5'].includes(li)||(t>L.B1.st&&t<CLIP0)){oA.brow=-0.6;oA.sad=true;if(['B2','B3','B4'].includes(li))oB.pose='wag';if(li==='B5')oB.pose='shrug'}
  if(k>0.5){oA.lookUp=1;oB.lookUp=0.6;oB.brow=t>L.A4.st?0.7:0.3;oA.look=0.4;oB.look=-0.6}
- if(li==='A6'||(t>L.A6.st&&t<L.B6.st)){oB.brow=1;oB.m=Math.max(oB.m,0.35)}
- if(li==='B6'){oB.pose='stun';oB.brow=1}
+ if(li==='A6'){oB.brow=1;oB.m=Math.max(oB.m,0.35)}
+ 
  if(t>=L.A7.st-0.1){oA.pose='cheer';oB.pose='cheer';oA.brow=0.5;oB.brow=0.5}
  if(k>=1)return '';return `<g opacity="${1-k}" transform="translate(0,${k*300})">`+guy('A',290,1985,1,oA,t)+guy('B',790,1985,1,oB,t)+'</g>'}
 // captions

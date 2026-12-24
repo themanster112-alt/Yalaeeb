@@ -2,7 +2,7 @@ import json,subprocess,numpy as np,os,shutil
 D='/home/user/castle/promo4';FPS=30
 Rows=[l.rstrip('\n').split('\t') for l in open(f'{D}/lines.tsv',encoding='utf8')];IDS=[r[0] for r in Rows];SPK={r[0]:r[1] for r in Rows}
 def dur(i):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/vo/{i}.wav'],capture_output=True,text=True).stdout)
-GAP={'B1':-0.12,'B2':0.35,'B3':0.35,'B4':0.35,'B5':0.35,'A2':0.5,'A3':0.6,'A4':0.6,'A5':0.6,'A6':0.6,'B6':0.6,'A7':0.5}
+GAP={'B1':-0.12,'B2':0.35,'B3':0.35,'B4':0.35,'B5':0.35,'A2':0.5,'A3':0.6,'A4':0.6,'A5':0.6,'A6':0.6,'A7':0.5}
 L={};t=0.6
 for k,i in enumerate(IDS):
     d=dur(i);t+=GAP.get(i,0.4) if k else 0
@@ -29,7 +29,7 @@ for i,segs in CL.items():
         n=len(SEG);t0,t1=round(cuts[k],3),round(cuts[k+1],3);os.makedirs(f'{D}/fr/s{n}')
         subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-t',str(t1-t0+0.2),'-i',f'{D}/in/{f}','-vf','fps=30,scale=600:-1','-q:v','4',f'{D}/fr/s{n}/%05d.jpg'],check=True)
         SEG.append({'t0':t0,'t1':t1,'n':n,'cnt':len(os.listdir(f'{D}/fr/s{n}')),'line':i})
-E={'tv':fw('A6','بطولة'),'six':fw('A6','ستة'),'fun':fw('A6','منافسة'),'tv0':st('A6'),'gp':st('A7'),'end':en('A7'),'sw5':fw('A5','أونلاين'),'kid':fw('A4','الصغار'),'adl':fw('A4','الكبار'),'off':fw('A5','بدون'),
+E={'tv':fw('A6','بطولة'),'six':fw('A6','ستة'),'fun':fw('A6','مناف'),'tv0':st('A6'),'gp':st('A7'),'end':en('A7'),'sw5':fw('A5','أونلاين'),'kid':fw('A4','الصغار'),'adl':fw('A4','الكبار'),'off':fw('A5','بدون'),
    'solo':fw('A3','آه'),'kid0':fw('A4','آه')}
 def pcm(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768
@@ -47,7 +47,7 @@ for j,i in enumerate(IDS):
     ms=int(L[i]['st']*1000);fc.append(f'[{j}:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.5,adelay={ms}|{ms}[x{j}]');xs.append(f'[x{j}]')
 fc.append(f"{''.join(xs)}amix=inputs={len(IDS)}:normalize=0,apad,atrim=0:{T}[voice]")
 A=lambda n:f'{D}/../../castle_heroes/assets/audio/{n}'
-sfx=[(st(i)-0.05,'buzz') for i in ['B2','B3','B4']]+[(st(i)+0.1,'ding') for i in ['A3','A4']]+[(E['sw5']-0.3,'ding'),(E['off'],'ding'),(st('A2')+0.3,'boom'),(E['tv'],'boom'),(st('B6')+0.05,'pop'),(E['gp'],'ding')]+[(s['t0'],'wh') for s in SEG]
+sfx=[(st(i)-0.05,'buzz') for i in ['B2','B3','B4']]+[(st(i)+0.1,'ding') for i in ['A3','A4']]+[(E['sw5']-0.3,'ding'),(E['off'],'ding'),(st('A2')+0.3,'boom'),(E['tv'],'boom'),(E['gp'],'ding')]+[(s['t0'],'wh') for s in SEG]
 ds=[]
 for j,(a,kind) in enumerate(sfx):
     ms=max(0,int((a-(0.15 if kind=='wh' else 0.02))*1000))
