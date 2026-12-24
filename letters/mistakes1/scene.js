@@ -57,9 +57,9 @@ function sh(t){let s=minilogo(t);const p=pop(t,E.hk,0.35);const sk=Math.max(0,1-
  if(p>0)s+=at(540+sk,560,p*1.0,`<g transform="rotate(-6)"><rect x="-420" y="-130" width="840" height="260" rx="50" fill="${RED}" stroke="${OL}" stroke-width="12"/>`+txt('🚫 لا تحكيها هيك!',0,34,92,'#fff')+'</g>');
  ['🤔','😬','🙊'].forEach((e,i)=>{const q=pop(t,E.hk+1.2+i*0.35,0.4);if(q>0)s+=at(250+i*290,1000+Math.sin(t*3+i)*12,q,emo(e,0,40,150))});
  const z=pop(t,E.hk+2.4,0.45);if(z>0)s+=pill('يمكن إنت كمان! 👀',540,1290,z,MU,OL,600,120,58);return s}
-function s0(t){let s='';s+=at(540,400,pop(t,SC[1]+0.1,0.6),logo(0,0,230,t));
+function s0(t){let s='';s+=at(540,400,pop(t,SC[2]+0.1,0.6),logo(0,0,230,t));
  const p=pop(t,E.ser-0.05,0.45);if(p>0)s+=at(540,780,p*(1+0.03*Math.sin(t*5)),`<rect x="-380" y="-75" width="760" height="150" rx="75" fill="${RED}" stroke="${OL}" stroke-width="8"/>`+txt('🚫 لا تحكيها هيك!',0,26,72,'#fff'));
- s+=aseel('wave',Math.min(0.6+t-SC[1],5.5),540,1500,0.58,t);return s}
+ s+=aseel('wave',Math.min(0.6+t-SC[2],5.5),540,1500,0.58,t);return s}
 function wordScene(t,k){const d=WD[k],P=d.p;let s=minilogo(t);
  const h=pop(t,E[P+'0']+0.05,0.4);if(h>0)s+=pill(d.n,540,270,h,MU,OL,440,105,50);
  const pc=pop(t,E[P+'0']+0.3,0.5);if(pc>0){const sm=t>=E[P+'x']-0.1?0.78:1;s+=at(540,560-(sm<1?50:0),pc*sm,card(520,420,`<g transform="translate(0,-25)">${d.pic()}</g>`+'','#fff',10)+txt(d.ar,0,180,48,OL))}
@@ -77,20 +77,27 @@ function s1(t){return wordScene(t,0)}function s2(t){return wordScene(t,1)}functi
 function s4(t){let s=minilogo(t);const h=pop(t,E.r0+0.05,0.45);if(h>0)s+=pill('🔁 يلا نعيدهم مع بعض',540,270,h,MU,OL,620,110,52);
  WD.forEach((d,i)=>{const q=pop(t,E.r0+0.4+i*0.15,0.45);if(q<=0)return;const t0=E.rev[i];const on=t>=t0-0.08&&(i==2||t<E.rev[i+1]-0.08)&&t<E.rev[2]+1.0;
   s+=at(540,560+i*360,q*(on?1.06:0.94),card(900,320,`<g transform="translate(-260,0) scale(0.62)">${d.pic()}</g>`+silent(d.w,d.si,140,30,86,1),'#fff',on?12:8,on?MU:OL))});return s}
-function s5(t){let s=minilogo(t);const p=pop(t,SC[6]+0.25,0.45);if(p>0)s+=pill('⚡ تحدّي سريع!',540,270,p*(1+0.04*Math.sin(t*6)),RED,'#fff',480,120,58);
- const k=pop(t,SC[6]+0.7,0.5);if(k>0)s+=at(540,640,k,card(720,470,`<g transform="translate(0,-60) scale(0.85)">${knifePic()}</g>`+txt('Knife',0,170,120,OL,LAT),'#fff',10));
+function s5(t){let s=minilogo(t);const p=pop(t,SC[7]+0.25,0.45);if(p>0)s+=pill('⚡ تحدّي سريع!',540,270,p*(1+0.04*Math.sin(t*6)),RED,'#fff',480,120,58);
+ const k=pop(t,SC[7]+0.7,0.5);if(k>0)s+=at(540,640,k,card(720,470,`<g transform="translate(0,-60) scale(0.85)">${knifePic()}</g>`+txt('Knife',0,170,120,OL,LAT),'#fff',10));
  const q=pop(t,E.chq+0.2,0.45);if(q>0)s+=at(540,1000,q,txt('أي حرف ما بينلفظ؟ 🤫',0,20,62,OL));
  for(let i=0;i<3;i++){const t0=E.cd+i;if(t>=t0&&t<t0+1){const r=t-t0;s+=at(540,1220,back(r/0.35)*(1.2-0.2*r),`<circle r="115" fill="${MU}" stroke="${OL}" stroke-width="8"/>`+txt(String(3-i),0,58,160,'#fff',LAT))}}
  if(t>=E.cd+3)s+=at(540,1220,pop(t,E.cd+3,0.4)*(1+0.05*Math.sin(t*6)),emo('🤔',0,50,160));
  const cm=pop(t,E.cm-0.05,0.45);if(cm>0)s+=pill('💬 اكتبولنا بالتعليقات',540,1420,cm,BL,'#fff',700,110,50);return s}
 function s6(t){let s=minilogo(t);const f=pop(t,E.fol-0.05,0.45);if(f>0)s+=pill('👍 Follow',540,400,f*(1+0.04*Math.sin(t*6)),BL,'#fff',460,140,70,LAT);
  const g=pop(t,E.fol+0.8,0.45);if(g>0)s+=at(540,600,g,stroke('وحكي إنجليزي صح ✅',0,0,74,MU));
- s+=aseel('explain',TALK(t-SC[7]),540,1500,0.6,t);return s}
-function s7(t){let s='';const lt=t-SC[8];s+=at(540,420,pop(t,SC[8]+0.1,0.6),logo(0,0,240,t));
+ s+=aseel('explain',TALK(t-SC[8]),540,1500,0.6,t);return s}
+function s7(t){let s='';const lt=t-SC[9];s+=at(540,420,pop(t,SC[9]+0.1,0.6),logo(0,0,240,t));
  const b=pop(t,E.bye+0.1,0.45);if(b>0)s+=at(540,770,b,stroke('Bye! 👋',0,30,110,MU,LAT));
  for(let i=0;i<30;i++){const x=(i*137)%W,sp=180+(i*53)%160,y=((lt*sp)+(i*97)%400)-200;if(y>H-440)continue;s+=`<rect x="${x}" y="${y}" width="20" height="30" rx="6" fill="${[MU,OL,PK,'#8FB573'][i%4]}" transform="rotate(${lt*200+i*40} ${x+10} ${y+15})"/>`}
  s+=aseel('wave',1.0+lt,540,1500,0.56,t);return s}
-const SCN=[sh,s0,s1,s2,s3,s4,s5,s6,s7];
+function cold(t){let s=minilogo(t);const c=pop(t,0.5,0.5);
+ if(c>0)s+=at(540,560,c,card(560,460,`<g transform="translate(0,-40)">${calPic()}</g>`+txt('Wednesday',0,190,80,OL,LAT),'#fff',10));
+ const n=3;const wx=pop(t,E.p0-0.1,0.4);if(wx>0){let o=`<rect x="-440" y="-95" width="880" height="190" rx="50" fill="#FBE3E2" stroke="${RED}" stroke-width="9"/>`+emo('🗣️',-370,28,72);
+  ['Wed','nes','day'].forEach((sy,i)=>{const q=pop(t,E.psyl[i]-0.05,0.3);if(q<=0)return;const x=60+(i-1)*240;o+=at(x,0,q,txt(sy,0,32,88,RED,LAT))+(i<2?txt('·',x+120,32,88,RED,LAT):'')});
+  s+=at(540,960,wx,o)}
+ const b=pop(t,E.bad-0.03,0.3);if(b>0){const sk=Math.max(0,1-(t-E.bad)/0.5)*Math.sin(t*60)*16;s+=at(540+sk,1230,b*1.15,`<g transform="rotate(-8)"><rect x="-260" y="-95" width="520" height="190" rx="40" fill="${RED}" stroke="${OL}" stroke-width="10"/>`+txt('❌ غلط!',0,34,100,'#fff')+'</g>')}
+ return s}
+const SCN=[cold,sh,s0,s1,s2,s3,s4,s5,s6,s7];
 const PUNCH=['E1'].map(i=>L[i].st-0.1);
 function zoomEnv(t){let e=0;PUNCH.forEach(p=>{const d=t-p;if(d<0||d>1.6)return;const v=d<0.3?ease(d/0.3):d<0.9?1:1-ease((d-0.9)/0.7);e=Math.max(e,v)});return e}
 const CH=[];Object.keys(L).forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach((w,k)=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,]$/.test(w[0])){CH.push(cur);cur=[]}});if(cur.length)CH.push(cur)});
