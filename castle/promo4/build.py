@@ -27,9 +27,9 @@ for i,segs in CL.items():
         for w in ws: cuts.append(cuts[-1]+(b-a)*w/tot)
     for k,(f,ss,_) in enumerate(segs):
         n=len(SEG);t0,t1=round(cuts[k],3),round(cuts[k+1],3);os.makedirs(f'{D}/fr/s{n}')
-        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-t',str(t1-t0+0.2),'-i',f'{D}/in/{f}','-vf','fps=30,scale=480:-1','-q:v','4',f'{D}/fr/s{n}/%05d.jpg'],check=True)
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-t',str(t1-t0+0.2),'-i',f'{D}/in/{f}','-vf','fps=30,scale=600:-1','-q:v','4',f'{D}/fr/s{n}/%05d.jpg'],check=True)
         SEG.append({'t0':t0,'t1':t1,'n':n,'cnt':len(os.listdir(f'{D}/fr/s{n}')),'line':i})
-E={'tv':fw('A6','بطولة'),'tv0':st('A6'),'gp':st('A7'),'end':en('A7'),'sw5':fw('A5','أونلاين'),'kid':fw('A4','الصغار'),'adl':fw('A4','الكبار'),'off':fw('A5','بدون'),
+E={'tv':fw('A6','بطولة'),'six':fw('A6','ستة'),'fun':fw('A6','منافسة'),'tv0':st('A6'),'gp':st('A7'),'end':en('A7'),'sw5':fw('A5','أونلاين'),'kid':fw('A4','الصغار'),'adl':fw('A4','الكبار'),'off':fw('A5','بدون'),
    'solo':fw('A3','آه'),'kid0':fw('A4','آه')}
 def pcm(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768
