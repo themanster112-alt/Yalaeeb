@@ -1,0 +1,62 @@
+import json,subprocess,numpy as np,os,shutil
+D='/home/user/castle/promo4';FPS=30
+Rows=[l.rstrip('\n').split('\t') for l in open(f'{D}/lines.tsv',encoding='utf8')];IDS=[r[0] for r in Rows];SPK={r[0]:r[1] for r in Rows}
+def dur(i):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/vo/{i}.wav'],capture_output=True,text=True).stdout)
+GAP={'B1':-0.12,'B2':0.35,'B3':0.35,'B4':0.35,'B5':0.35,'A2':0.5,'A3':0.6,'A4':0.6,'A5':0.6,'A6':0.6,'B6':0.6,'A7':0.5}
+L={};t=0.6
+for k,i in enumerate(IDS):
+    d=dur(i);t+=GAP.get(i,0.4) if k else 0
+    L[i]={'st':round(t,3),'d':d,'sp':SPK[i],'words':json.load(open(f'{D}/vo/{i}.words.json'))};t+=d
+T=round(t+3.0,2);N=int(T*FPS)
+st=lambda i:L[i]['st'];en=lambda i:round(L[i]['st']+L[i]['d'],3)
+def fw(i,sub,n=0):
+    ws=L[i]['words'];h=[k for k,w in enumerate(ws) if sub in w[0]];return round(L[i]['st']+ws[h[n]][1],3)
+nxt=lambda i:st(IDS[IDS.index(i)+1]) if IDS.index(i)+1<len(IDS) else T
+J='drive/'
+CL={'A2':[('home.mp4',0.0,None)],
+    'A3':[(J+'02-journey-from-1 - Trim.mp4',3.0,1.4),(J+'03-arrows.mp4',2.0,1),(J+'10-word-build.mp4',5.0,1),(J+'11-memory.mp4',10.0,1),(J+'09-vault.mp4',13.0,1.2)],
+    'A4':[(J+'13-local-setup.mp4',1.2,None)],
+    'A5':[(J+'13-local-setup.mp4',0.0,'sw'),(J+'12-online-lobby.mp4',9.0,None)]}
+SEG=[];shutil.rmtree(f'{D}/fr',ignore_errors=True)
+for i,segs in CL.items():
+    a,b=st(i)-0.2,nxt(i)-0.2
+    if i=='A5': cuts=[a,fw('A5','أونلاين')-0.35,b]
+    elif len(segs)==1: cuts=[a,b]
+    else:
+        ws=[s[2] for s in segs];tot=sum(ws);cuts=[a]
+        for w in ws: cuts.append(cuts[-1]+(b-a)*w/tot)
+    for k,(f,ss,_) in enumerate(segs):
+        n=len(SEG);t0,t1=round(cuts[k],3),round(cuts[k+1],3);os.makedirs(f'{D}/fr/s{n}')
+        subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-t',str(t1-t0+0.2),'-i',f'{D}/in/{f}','-vf','fps=30,scale=480:-1','-q:v','4',f'{D}/fr/s{n}/%05d.jpg'],check=True)
+        SEG.append({'t0':t0,'t1':t1,'n':n,'cnt':len(os.listdir(f'{D}/fr/s{n}')),'line':i})
+E={'tv':fw('A6','بطولة'),'tv0':st('A6'),'gp':st('A7'),'end':en('A7'),'sw5':fw('A5','أونلاين'),'kid':fw('A4','الصغار'),'adl':fw('A4','الكبار'),'off':fw('A5','بدون'),
+   'solo':fw('A3','آه'),'kid0':fw('A4','آه')}
+def pcm(f):
+    r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768
+env={'A':np.zeros(N),'B':np.zeros(N)}
+for i in IDS:
+    x=pcm(f'{D}/vo/{i}.wav');hop=16000//FPS;e=env[SPK[i]]
+    for k in range(len(x)//hop):
+        f=int(L[i]['st']*FPS)+k
+        if f<N:e[f]=max(e[f],np.sqrt(np.mean(x[k*hop:(k+1)*hop]**2)))
+M={s:[round(v,2) for v in np.convolve(np.clip((e-0.012)/0.09,0,1),[0.25,0.5,0.25],'same')] for s,e in env.items()}
+json.dump({'T':T,'N':N,'FPS':FPS,'L':L,'IDS':IDS,'E':E,'SEG':SEG,'mouth':M},open(f'{D}/tl.json','w'),ensure_ascii=False)
+print('T',T,'segs',[(s['line'],s['t0'],s['t1'],s['cnt']) for s in SEG])
+ins=sum([['-i',f'{D}/vo/{i}.wav'] for i in IDS],[]);fc=[];xs=[]
+for j,i in enumerate(IDS):
+    ms=int(L[i]['st']*1000);fc.append(f'[{j}:a]aresample=48000,aformat=channel_layouts=stereo,volume=1.5,adelay={ms}|{ms}[x{j}]');xs.append(f'[x{j}]')
+fc.append(f"{''.join(xs)}amix=inputs={len(IDS)}:normalize=0,apad,atrim=0:{T}[voice]")
+A=lambda n:f'{D}/../../castle_heroes/assets/audio/{n}'
+sfx=[(st(i)-0.05,'buzz') for i in ['B2','B3','B4']]+[(st(i)+0.1,'ding') for i in ['A3','A4']]+[(E['sw5']-0.3,'ding'),(E['off'],'ding'),(st('A2')+0.3,'boom'),(E['tv'],'boom'),(st('B6')+0.05,'pop'),(E['gp'],'ding')]+[(s['t0'],'wh') for s in SEG]
+ds=[]
+for j,(a,kind) in enumerate(sfx):
+    ms=max(0,int((a-(0.15 if kind=='wh' else 0.02))*1000))
+    if kind=='wh':src="anoisesrc=color=pink:d=0.42:a=0.9,bandpass=f=1400:w=1800,afade=t=in:d=0.26:curve=exp,afade=t=out:st=0.26:d=0.16,volume=0.25"
+    elif kind=='pop':src="aevalsrc='0.3*sin(2*PI*(500+1800*t)*t)*exp(-22*t)':s=48000:d=0.25"
+    elif kind=='buzz':src="aevalsrc='0.15*sgn(sin(2*PI*140*t))':s=48000:d=0.45,lowpass=f=1800,afade=t=out:st=0.33:d=0.1"
+    elif kind=='boom':src="aevalsrc='0.6*sin(2*PI*(80-40*t)*t)*exp(-6*t)':s=48000:d=0.7"
+    else:src="aevalsrc='0.28*sin(2*PI*1320*t)*exp(-6*t)+0.2*sin(2*PI*1980*t)*exp(-8*t)':s=48000:d=0.9"
+    fc.append(f"{src},aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[d{j}]");ds.append(f'[d{j}]')
+fc.append(f"{''.join(ds)}amix=inputs={len(ds)}:normalize=0,apad,atrim=0:{T}[dg]")
+fc.append(f"[voice][dg]amix=inputs=2:normalize=0,afade=t=in:d=0.1,afade=t=out:st={T-1.0}:d=1.0,alimiter=limit=0.95[ao]")
+subprocess.run(['ffmpeg','-v','error','-y',*ins,'-filter_complex',';'.join(fc),'-map','[ao]','-t',str(T),f'{D}/mix.wav'],check=True);print('audio ok')
