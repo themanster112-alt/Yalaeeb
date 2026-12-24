@@ -154,3 +154,7 @@ oman/src/
 oman/build/music/*.wav
 oman/reels/vo/
 oman/reels/w_*/
+letters/sv_e/vo/
+letters/sv_e/img/
+letters/sv_e/*.wav
+letters/sv_e/*.mp4
