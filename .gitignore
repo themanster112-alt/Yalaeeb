@@ -163,3 +163,10 @@ letters/sv_e/chk/
 letters/sv_e/page.html
 letters/sv_e/render.log
 letters/sv_e/gen.log
+letters/mistakes1/vo/
+letters/mistakes1/test/
+letters/mistakes1/chk/
+letters/mistakes1/*.wav
+letters/mistakes1/*.mp4
+letters/mistakes1/*.log
+letters/mistakes1/page.html
