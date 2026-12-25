@@ -183,3 +183,5 @@ letters/silent_k/*.wav
 letters/silent_k/*.mp4
 letters/silent_k/*.log
 letters/silent_k/page.html
+letters/silent_k/choices/
+letters/silent_k/test/
