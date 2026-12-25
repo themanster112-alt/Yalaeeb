@@ -177,3 +177,9 @@ castle/promo4/chk/
 castle/promo4/*.wav
 castle/promo4/*.mp4
 castle/promo4/*.log
+letters/silent_k/vo/
+letters/silent_k/chk/
+letters/silent_k/*.wav
+letters/silent_k/*.mp4
+letters/silent_k/*.log
+letters/silent_k/page.html
