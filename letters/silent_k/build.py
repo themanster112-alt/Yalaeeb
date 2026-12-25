@@ -14,7 +14,7 @@ def fw(i,sub,n=0):
     ws=L[i]['words'];hits=[k for k,w in enumerate(ws) if sub in w[0]]
     return round(L[i]['st']+ws[hits[n]][1],3)
 E={'knife':fw('H1','Knife'),'q':fw('H1','الحرف'),'k':fw('H2','K'),'ok':fw('H2','فجوابكم'),'why':fw('H3','ليش'),'more':fw('H3','كلمات'),
- 'ser':fw('V1','Welcome'),'sk':fw('R1','Silent'),'rk':fw('R2','K'),'rn':fw('R2','N'),'rs':fw('R2','silent'),'rw':fw('R2','بنكتبه'),'rp':fw('R2','لْفُظه'),'r3':fw('R3','N'),
+ 'ser':fw('V1','Welcome'),'sk':fw('R1','Silent'),'rk':fw('R2','K'),'rn':fw('R2','N'),'rs':fw('R2','silent'),'rw':fw('R2','بنكتبه'),'rp':fw('R2','لْفُظُه'),'r3':fw('R3','N'),
  'ex':st('X0'),'x':[st(f'X{k}') for k in range(1,7)],'s1':st('S1'),'s1k':fw('S1','K'),'c1':st('C1'),'cq':fw('C1','كيف'),'cd':round(en('C1')+0.4,3),'cm':st('C2'),'fol':fw('E1','Follow'),'shr':fw('E1','وتشاركوا'),'bye':st('E2')}
 SC=[0]+[round(st(i)-0.15,3) for i in ['V1','R1','X0','S1','C1','E1','E2']]
 def pcm(f):
