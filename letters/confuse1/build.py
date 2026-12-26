@@ -2,7 +2,7 @@ import json,subprocess,numpy as np
 D='/home/user/letters/confuse1';FPS=30
 IDS=[l.split('\t')[0] for l in open(f'{D}/lines.tsv',encoding='utf8')]
 def dur(i):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/vo/{i}.wav'],capture_output=True,text=True).stdout)
-GAP={'H2':0.7,'V1':0.9,'B1':0.9,'B2':0.6,'S1':1.1,'S2':0.6,'T1':1.1,'T2':0.5,'C1':1.1,'C2':4.0,'E1':0.9,'E2':0.6}
+GAP={'H2':0.7,'V1':0.9,'B1':0.9,'B2':0.6,'S1':1.1,'S2':0.6,'T1':1.1,'T2':0.5,'C1':1.1,'Q1':0.6,'Q2':0.8,'C2':4.0,'E1':0.9,'E2':0.6}
 L={};t=0.5
 for k,i in enumerate(IDS):
     d=dur(i);t+=GAP.get(i,0.4) if k else 0
@@ -16,7 +16,7 @@ def fw(i,sub,n=0):
 E={'one':fw('H1','حرف'),'chg':fw('H1','والمعنى'),'h2':st('H2'),'bad':fw('H2','غلط'),'ser':fw('V1','Welcome'),
  'b1':fw('B1','beside'),'b1n':fw('B1','بدون'),'b1m':fw('B1','بجانب'),'b2':st('B2'),'s1':fw('S1','besides'),'s1n':fw('S1','مع'),'s1m':fw('S1','بالإضافة'),'s1o':fw('S1','غير'),
  's2':st('S2'),'s2e':fw('S2','English'),'t1':st('T1'),'ts':fw('T1','الزيادة'),'tx':fw('T1','يعني'),'tp':fw('T2','مكان'),'ta':fw('T2','بتزيد'),
- 'c1':st('C1'),'cb':fw('C1','beside'),'cd':round(en('C1')+0.4,3),'cm':st('C2'),'fol':fw('E1','Follow'),'shr':fw('E1','وتشاركوا'),'bye':st('E2')}
+ 'c1':st('C1'),'cb':fw('C1','beside'),'q1':st('Q1'),'q2':st('Q2'),'cd':round(en('Q2')+0.4,3),'cm':st('C2'),'fol':fw('E1','Follow'),'shr':fw('E1','وتشاركوا'),'bye':st('E2')}
 SC=[0]+[round(st(i)-0.15,3) for i in ['V1','B1','S1','T1','C1','E1','E2']]
 def pcm(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768

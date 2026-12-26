@@ -85,12 +85,14 @@ function s3(t){let s=minilogo(t);const h=pop(t,E.t1,0.45);if(h>0)s+=pill('💡 �
  rows.forEach(([tt,a,b,c],i)=>{const q=pop(t,tt-0.1,0.45);if(q<=0)return;const y=520+i*250;
   s+=at(540,y,q,`<rect x="-440" y="-90" width="880" height="180" rx="40" fill="#fff" stroke="${c}" stroke-width="9"/>`+txt(a,230,20,60,c)+`<path d="M-20,0 h-60 m0,0 l22,-18 m-22,18 l22,18" stroke="${OL}" stroke-width="8" fill="none" stroke-linecap="round"/>`+bw(b.length>6,-280,26,70,b.length>6?1:0))});
  return s}
-function s4(t){let s=minilogo(t);const p=pop(t,E.c1,0.45);if(p>0)s+=pill('⚡ تحدّي!',540,270,p*(1+0.04*Math.sin(t*6)),RED,'#fff',380,120,58);
- const q=pop(t,E.c1+0.6,0.45);if(q>0)s+=at(540,520,q,card(900,170,sent(`I sit <tspan fill="${MU}">_____</tspan> my friend`,0,-5,58)+sent('in class.',0,60,58),'#fff',9));
- const o=pop(t,E.cb-0.1,0.45);if(o>0){s+=at(300,760,o,`<rect x="-180" y="-60" width="360" height="120" rx="60" fill="#fff" stroke="${GRN}" stroke-width="8"/>`+bw(0,0,24,70));s+=at(780,760,pop(t,E.cb+0.4,0.45),`<rect x="-180" y="-60" width="360" height="120" rx="60" fill="#fff" stroke="${BL}" stroke-width="8"/>`+bw(1,0,24,70))}
- for(let i=0;i<3;i++){const t0=E.cd+i;if(t>=t0&&t<t0+1){const r=t-t0;s+=at(540,1000,back(r/0.35)*(1.2-0.2*r),`<circle r="115" fill="${MU}" stroke="${OL}" stroke-width="8"/>`+txt(String(3-i),0,58,160,'#fff',LAT))}}
- if(t>=E.cd+3)s+=at(540,1000,pop(t,E.cd+3,0.4)*(1+0.05*Math.sin(t*6)),emo('🤔',0,50,160));
- const cm=pop(t,E.cm-0.05,0.45);if(cm>0)s+=pill('💬 اكتبولي بالتعليقات',540,1230,cm,BL,'#fff',680,110,50);return s}
+function s4(t){let s=minilogo(t);const p=pop(t,E.c1,0.45);if(p>0)s+=pill('⚡ تحدّي!',540,250,p*(1+0.04*Math.sin(t*6)),RED,'#fff',380,115,56);
+ const o=pop(t,E.cb-0.1,0.45);if(o>0){s+=at(300,420,o,`<rect x="-170" y="-55" width="340" height="110" rx="55" fill="#fff" stroke="${GRN}" stroke-width="8"/>`+bw(0,0,22,64));s+=at(780,420,pop(t,E.cb+0.4,0.45),`<rect x="-170" y="-55" width="340" height="110" rx="55" fill="#fff" stroke="${BL}" stroke-width="8"/>`+bw(1,0,22,64))}
+ const Q=[[E.q1,`I sit <tspan fill="${MU}">_____</tspan> my friend`,'in class.'],[E.q2,`<tspan fill="${MU}">_____</tspan> football,`,'I play tennis.']];
+ Q.forEach(([tt,a,b],i)=>{const q=pop(t,tt-0.1,0.45);if(q<=0)return;const on=t>=tt-0.1&&t<(i?E.cd:E.q2-0.1);const y=640+i*230;
+  s+=at(540,y,q*(on?1.03:1),card(900,190,sent(a,40,-8,56)+sent(b,40,58,56),'#fff',on?11:8,on?MU:OL)+`<circle cx="-390" cy="0" r="46" fill="${on?MU:OL}" stroke="${OL}" stroke-width="5"/>`+txt(String(i+1),-390,20,56,'#fff',LAT))});
+ for(let i=0;i<3;i++){const t0=E.cd+i;if(t>=t0&&t<t0+1){const r=t-t0;s+=at(540,1120,back(r/0.35)*(1.1-0.2*r),`<circle r="100" fill="${MU}" stroke="${OL}" stroke-width="8"/>`+txt(String(3-i),0,50,140,'#fff',LAT))}}
+ if(t>=E.cd+3)s+=at(540,1120,pop(t,E.cd+3,0.4)*(1+0.05*Math.sin(t*6)),emo('🤔',0,45,140));
+ const cm=pop(t,E.cm-0.05,0.45);if(cm>0)s+=pill('💬 1 شو؟ 2 شو؟',540,1320,cm,BL,'#fff',560,110,50);return s}
 function s5(t){let s=minilogo(t);const f=pop(t,E.fol-0.05,0.45);if(f>0)s+=pill('👍 Follow',300,420,f*(1+0.04*Math.sin(t*6)),BL,'#fff',420,130,64,LAT);
  const h=pop(t,E.shr-0.05,0.45);if(h>0)s+=pill('↗️ شاركوا الفيديو',780,420,h,GRN,'#fff',440,130,48);
  s+=aseel('explain',TALK(t-SC[6]),540,1500,0.6,t);return s}
