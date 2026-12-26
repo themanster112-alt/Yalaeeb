@@ -13,7 +13,7 @@ def fw(i,sub,n=0):
     ws=L[i]['words'];h=[k for k,w in enumerate(ws) if sub in w[0]];return round(L[i]['st']+ws[h[n]][1],3)
 nxt=lambda i:st(IDS[IDS.index(i)+1]) if IDS.index(i)+1<len(IDS) else T
 J='drive/'
-CL={'A2':[(J+'04-castle-quiz.mp4',3.0,1),(J+'06-true-false.mp4',3.0,1)],
+CL={'A1':[('home.mp4',0.0,None)],'A2':[(J+'04-castle-quiz.mp4',3.0,1),(J+'06-true-false.mp4',3.0,1)],
     'A3':[(J+'11-memory.mp4',10.0,1),(J+'08-color-sort.mp4',3.0,1)],
     'A4':[(J+'09-vault.mp4',13.0,1),(J+'07-sum-target.mp4',3.0,1)],
     'A5':[(J+'10-word-build.mp4',3.0,None)],
@@ -22,6 +22,7 @@ CL={'A2':[(J+'04-castle-quiz.mp4',3.0,1),(J+'06-true-false.mp4',3.0,1)],
 SEG=[];shutil.rmtree(f'{D}/fr',ignore_errors=True)
 for i,segs in CL.items():
     a,b=st(i)-0.2,nxt(i)-0.2
+    if i=='A1': a=fw('A1','أبطال')-0.2
     if i=='A6': cuts=[a,fw('A6','أونلاين')-0.35,b]
     elif len(segs)==1: cuts=[a,b]
     else:

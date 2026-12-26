@@ -54,7 +54,7 @@ function guy(id,x,y,s,o,t){const c=CH[id];const [L1,R1]=POSE[o.pose||'idle'](t);
  g+=`<g transform="rotate(${hr} 0 -470)">${h}</g>`;
  return `<g transform="translate(${x},${y+bob}) scale(${s})">${g}</g>`}
 // ---------------- layout
-const CLIP0=L.A2.st-0.25,CLIP1=L.A7.st-0.2;
+const CLIP0=E.ab-0.25,CLIP1=L.A7.st-0.2;
 function lay(t){return ease((t-CLIP0)/0.5)}
 function bg(t){let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${NV}"/><stop offset="1" stop-color="${NV2}"/></linearGradient><radialGradient id="gl" cx="0.5" cy="0.35" r="0.6"><stop offset="0" stop-color="${GD}" stop-opacity="0.18"/><stop offset="1" stop-color="${GD}" stop-opacity="0"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#g)"/><rect width="${W}" height="${H}" fill="url(#gl)"/>`;
  for(let i=0;i<40;i++){const x=(i*233)%W,y=(i*389)%1300,a=0.25+0.35*(0.5+0.5*Math.sin(t*2+i));s+=`<circle cx="${x}" cy="${y}" r="${2+i%3}" fill="${GD2}" opacity="${a}"/>`}
@@ -65,8 +65,6 @@ function clipImg(t){const sg=SEG.find(s=>t>=s.t0&&t<s.t1)||(t>=SEG[SEG.length-1]
 function topL(t){let s='';
  if(t<E.ab-0.1){const p=pop(t,E.waste-0.05,0.45);if(p>0)s+=at(540,420,p,emo('🎮',0,60,190)+emo('⏳',150,-40,110));
   const q=pop(t,E.nof-0.05,0.45);if(q>0)s+=at(540,760,q,`<rect x="-400" y="-75" width="800" height="150" rx="40" fill="${RED}" stroke="${INK}" stroke-width="8"/>`+txt('ما منها فايدة؟',0,22,64,'#fff'));const x=ease((t-E.who-0.2)/0.3);if(x>0)s+=`<line x1="${540-380*x}" y1="760" x2="${540+380*x}" y2="760" stroke="#fff" stroke-width="14" stroke-linecap="round"/>`+at(860,640,pop(t,E.who+0.4,0.35),emo('❌',0,30,100))}
- if(t>=E.ab-0.1&&t<CLIP0+0.3){const p=pop(t,E.ab-0.05,0.5);if(p>0)s+=at(540,430,p*1.05,castleIcon());
-  const q=pop(t,E.mf-0.05,0.45);if(q>0)s+=at(540,760,q*(1+0.03*Math.sin(t*6)),`<rect x="-380" y="-75" width="760" height="150" rx="40" fill="${GRN}" stroke="${INK}" stroke-width="8"/>`+txt('✅ لعبة مفيدة!',0,22,64,'#fff'))}
  if(t>=L.A7.st-0.1){const g=pop(t,L.A7.st,0.5);if(g>0){s+=at(540,620,g*1.3,castleIcon())+at(540,1000,pop(t,L.A7.st+0.25,0.45),stroke('حمّل أبطال القلعة الآن',0,0,78,GD2))+at(540,1190,pop(t,L.A7.st+0.5,0.45)*(1+0.03*Math.sin(t*6)),gplay())}}
  return s}
 function castleIcon(){return `<rect x="-150" y="-150" width="300" height="300" rx="66" fill="${NV2}" stroke="${GD}" stroke-width="10"/><path d="M-100,90 L-100,-30 L-70,-30 L-70,-60 L-45,-60 L-45,-30 L-20,-30 L-20,-90 L0,-115 L20,-90 L20,-30 L45,-30 L45,-60 L70,-60 L70,-30 L100,-30 L100,90Z" fill="${GD}" stroke="${INK}" stroke-width="6"/><path d="M-26,90 L-26,30 Q0,0 26,30 L26,90Z" fill="${INK}"/>`}
@@ -74,7 +72,7 @@ function gplay(){return `<rect x="-300" y="-70" width="600" height="140" rx="30"
 function clipLayer(t){const k=lay(t)*(1-ease((t-L.A7.st+0.15)/0.35));if(k<=0)return '';let s='';
  const hd=pop(t,CLIP0+0.2,0.45);if(hd>0)s+=at(540,85,hd,stroke('🏰 أبطال القلعة',0,22,62,GD2));
  s+=rect(t,clipImg(t),k);
- const C=[['A2','c2','🧠 معلومات','#4FA3E0'],['A3','c3','🎯 تركيز وذاكرة','#B36BE0'],['A4','c4','🧩 حل مشاكل','#F08A3A'],['A5','c5','🔤 كلمات عربي',GRN],['A6','c6','🏆 منافَسة',RED],['B2','c7','👍 بيستاهل!',GD]];
+ const C=[['A1','mf','✅ لعبة مفيدة!',GRN],['A2','c2','🧠 معلومات','#4FA3E0'],['A3','c3','🎯 تركيز وذاكرة','#B36BE0'],['A4','c4','🧩 حل مشاكل','#F08A3A'],['A5','c5','🔤 كلمات عربي',GRN],['A6','c6','🏆 منافَسة',RED],['B2','c7','👍 بيستاهل!',GD]];
  C.forEach(([i,e,lab,col],j)=>{const nx=j+1<C.length?L[C[j+1][0]].st-0.2:L.A7.st;if(t>=E[e]-0.05&&t<nx)s+=chip(lab,540,1500,pop(t,E[e]-0.05,0.4),col,col===GD?INK:'#fff',500,104,48)});
   return `<g opacity="${k}">${s}</g>`}
 function chars(t){const k=lay(t);const li=lineAt(t);const sp=li?L[li].sp:null;
