@@ -204,3 +204,9 @@ castle/promo5/cover.html
 castle/promo5/*.png
 nails/*.mp4
 nails/cards/
+letters/confuse2/vo/
+letters/confuse2/chk/
+letters/confuse2/*.wav
+letters/confuse2/*.mp4
+letters/confuse2/*.log
+letters/confuse2/page.html
