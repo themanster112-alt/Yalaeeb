@@ -185,3 +185,10 @@ letters/silent_k/*.log
 letters/silent_k/page.html
 letters/silent_k/choices/
 letters/silent_k/test/
+letters/confuse1/vo/
+letters/confuse1/chk/
+letters/confuse1/test/
+letters/confuse1/*.wav
+letters/confuse1/*.mp4
+letters/confuse1/*.log
+letters/confuse1/page.html
