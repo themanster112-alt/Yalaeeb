@@ -17,7 +17,7 @@
 🔤 تركيب كلمات عربي من الحروف حسب الصورة
 🏆 منافَسة مع العيلة والصحاب، على نفس الجهاز أو أونلاين
 
-حمّلها هلّق مجاناً من Google Play 👇
+حمّلها هلّق من Google Play 👇
 https://play.google.com/store/apps/details?id=com.castleheroes.game
 
 ## هاشتاغات
