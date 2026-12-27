@@ -26,9 +26,11 @@ seg('full','in/d.mp4',9.6,st('M2')-0.1,st('A2')-0.2,0)
 c=[st('A2')-0.2,fw('A2','ألعاب')-0.15,fw('A2','وبركّب')-0.15,fw('A2','وبنافس')-0.15,clip1]
 for k,(f,ss) in enumerate([(J+'04-castle-quiz.mp4',3.0),(J+'11-memory.mp4',10.0),(J+'10-word-build.mp4',3.0),(J+'12-online-lobby.mp4',9.0)]):
     seg('game','game/'+f,ss,c[k],c[k+1],560)
-seg('game','game/'+J+'04-castle-quiz.mp4',max(4.2,8.0-(know-clip1)),clip1,later,560)
+ws=L['M3']['words'];ja=[k for k,w in enumerate(ws) if 'الجواب' in w[0]][0];green=st('M3')+ws[ja][2]+0.15
+seg('game','game/'+J+'04-castle-quiz.mp4',max(4.2,8.05-(green-clip1)),clip1,later,560)
+print('green at',round(green,2),'ss',round(8.05-(green-clip1),2))
 seg('full','in/d.mp4',16.2,st('A3')-0.15,st('M4')-0.1,0)
-seg('full','in/d.mp4',21.0,st('M4')-0.1,st('A4')-0.1,0)
+seg('full','in/d.mp4',22.05,st('M4')-0.1,st('A4')-0.1,0)
 seg('full','in/d.mp4',23.9,st('A4')-0.1,T,0)
 E={'hour':fw('M1','ساعة'),'leave':fw('M1','اتركه'),'learn':fw('A1','بتعلّم'),'show':fw('M2','ورجيني'),'c1':fw('A2','أسئلة'),'c2':fw('A2','ألعاب'),'c3':fw('A2','وبركّب'),'c4':fw('A2','وبنافس'),
  'know':fw('M3','بعرف'),'grab':fw('M3','هات'),'later':round(en('M3')+0.35,3),'a3':st('A3'),'m4':st('M4'),'gp':st('A4'),'end':en('A4'),'clip0':st('A2')-0.25,'clip1':st('M3')-1.3}
