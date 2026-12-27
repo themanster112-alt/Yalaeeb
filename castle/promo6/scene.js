@@ -19,6 +19,10 @@ function lineAt(t){let c=null;for(const i of IDS){if(t>=L[i].st-0.05&&t<L[i].st+
 const CH={M:{shirt:'#8E5BB5',shirt2:'#6E4392',skin:'#EBC29E',hair:'#4A2E20',hijab:'#E86A8E',x:290},A:{shirt:'#2F9E8F',shirt2:'#23786C',skin:'#E9B98F',hair:'#2B1D14',x:290},B:{shirt:'#E67E3A',shirt2:'#B95E25',skin:'#C98C62',hair:'#1A120C',beard:true,x:790}};
 function arm(sg,a1,a2,c){const sx=sg*165,sy=-400,r=Math.PI/180;const ex=sx+sg*Math.sin(a1*r)*185,ey=sy+Math.cos(a1*r)*185;const hx=ex+sg*Math.sin((a1+a2)*r)*165,hy=ey+Math.cos((a1+a2)*r)*165;
  return `<path d="M${sx},${sy} L${ex},${ey} L${hx},${hy}" fill="none" stroke="${INK}" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/><path d="M${sx},${sy} L${ex},${ey} L${hx},${hy}" fill="none" stroke="${c.shirt}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="34" fill="${c.skin}" stroke="${INK}" stroke-width="6"/>`}
+function armTo(sg,hx,hy,c){const sx=sg*165,sy=-400,a=185,b=165;let dx=hx-sx,dy=hy-sy;let d=Math.hypot(dx,dy);const md=(a+b)*0.97;if(d>md){dx*=md/d;dy*=md/d;d=md}
+ const ang=Math.atan2(dy,dx);const k=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));const c1=[sx+a*Math.cos(ang+k),sy+a*Math.sin(ang+k)],c2=[sx+a*Math.cos(ang-k),sy+a*Math.sin(ang-k)];const pick=dy<60?(c1[1]>c2[1]?c1:c2):(sg*c1[0]>sg*c2[0]?c1:c2);const ex=pick[0],ey=pick[1];const tx=sx+dx,ty=sy+dy;
+ return `<path d="M${sx},${sy} L${ex},${ey} L${tx},${ty}" fill="none" stroke="${INK}" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/><path d="M${sx},${sy} L${ex},${ey} L${tx},${ty}" fill="none" stroke="${c.shirt}" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${tx}" cy="${ty}" r="36" fill="${c.skin}" stroke="${INK}" stroke-width="6"/>`}
+function phoneBack(){return `<rect x="-95" y="-165" width="190" height="330" rx="30" fill="#2E3440" stroke="${INK}" stroke-width="7"/><rect x="-70" y="-140" width="80" height="90" rx="20" fill="#1C2028" stroke="#4C566A" stroke-width="4"/><circle cx="-48" cy="-118" r="14" fill="#0B0D12" stroke="#5E6A80" stroke-width="4"/><circle cx="-48" cy="-74" r="14" fill="#0B0D12" stroke="#5E6A80" stroke-width="4"/><circle cx="-12" cy="-96" r="6" fill="#F6D77F"/><path d="M-60,40 L60,40" stroke="#3B4252" stroke-width="6" stroke-linecap="round"/>`}
 const POSE={idle:t=>[[8+2*Math.sin(t*1.3),6],[8+2*Math.sin(t*1.3+1),6]],
  talk:t=>[[8,6],[40+12*Math.sin(t*5),-85+15*Math.sin(t*4)]],
  point:t=>[[8,6],[150+4*Math.sin(t*3),-10]],
@@ -30,14 +34,15 @@ const POSE={idle:t=>[[8+2*Math.sin(t*1.3),6],[8+2*Math.sin(t*1.3+1),6]],
  hold:t=>[[40,-95],[40,-95]],
  shh:t=>[[8,6],[25,-150]],
  cheer:t=>[[150+8*Math.sin(t*8),-15],[150+8*Math.sin(t*8+1),-15]]};
-function guy(id,x,y,s,o,t){const c=CH[id];const [L1,R1]=POSE[o.pose||'idle'](t);
+function guy(id,x,y,s,o,t){const c=CH[id];let [L1,R1]=POSE[o.pose||'idle'](t);if(o.flip)[L1,R1]=[R1,L1];
  const bob=(o.pose==='laugh'?Math.abs(Math.sin(t*14))*-14:Math.sin(t*2.1+(id=='A'?0:1))*4)+(o.m||0)*-4;
  let g=`<ellipse cx="0" cy="10" rx="270" ry="30" fill="#000" opacity="0.25"/>`;
- g+=arm(-1,L1[0],L1[1],c);
+ const HT=o.hands;if(!HT)g+=o.handL?armTo(-1,o.handL[0],o.handL[1],c):arm(-1,L1[0],L1[1],c);
  g+=`<path d="M-230,0 C-235,-260 -205,-420 -150,-440 L150,-440 C205,-420 235,-260 230,0Z" fill="${c.shirt}" stroke="${INK}" stroke-width="8"/>`;
  g+=`<path d="M-60,-440 L0,-370 L60,-440" fill="${c.shirt2}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
  g+=`<rect x="-42" y="-480" width="84" height="70" fill="${c.skin}" stroke="${INK}" stroke-width="6"/>`;
- g+=arm(1,R1[0],R1[1],c);
+ if(o.phone)g+=`<g transform="translate(${o.phone[0]},${o.phone[1]}) rotate(${o.phone[2]||0}) scale(${o.phone[3]||1})">${phoneBack()}</g>`;
+ if(HT){g+=armTo(-1,HT[0][0],HT[0][1],c);g+=armTo(1,HT[1][0],HT[1][1],c)}else g+=o.handR?armTo(1,o.handR[0],o.handR[1],c):arm(1,R1[0],R1[1],c);
  const lk=o.look||0,lu=o.lookUp||0,hr=(o.pose==='laugh'?-6:0)+lk*3;
  let h=c.hijab?`<path d="M-200,-560 C-215,-760 -110,-835 0,-835 C110,-835 215,-760 200,-560 C205,-470 160,-420 120,-410 L-120,-410 C-160,-420 -205,-470 -200,-560Z" fill="${c.hijab}" stroke="${INK}" stroke-width="8"/>`:`<circle cx="-150" cy="-600" r="34" fill="${c.skin}" stroke="${INK}" stroke-width="6"/><circle cx="150" cy="-600" r="34" fill="${c.skin}" stroke="${INK}" stroke-width="6"/>`;
  if(c.hijab)h+=`<path d="M-140,-700 C-120,-790 120,-790 140,-700" fill="none" stroke="#C94F73" stroke-width="10" stroke-linecap="round"/>`;
@@ -81,25 +86,29 @@ function topL(t){let s='';
   const q=pop(t,E.leave-0.05,0.4);if(q>0&&t<L.A1.st)s+=chip('📵 اتركه!',540,880,q,RED,'#fff',360,110,54);
   const l=pop(t,E.learn-0.05,0.45);if(l>0&&t<L.M2.st)s+=at(540,600,l,emo('📚',-80,40,170)+emo('😇',110,20,110));
   const m=pop(t,L.M2.st,0.45);if(m>0)s+=at(540,600,m,emo('🤨',0,60,200))+chip('❓ ورجيني!',540,880,pop(t,E.show-0.05,0.4),GD,INK,360,110,54)}
- if(t>=E.clip1&&t<E.later){const k=pop(t,L.M3.st,0.45);if(k>0)s+=at(540,580,k*(1+0.04*Math.sin(t*7)),emo('🤩',0,60,200));const b=pop(t,E.know-0.05,0.4);if(b>0)s+=chip('💡 أنا بعرف الجواب!',540,880,b,GRN,'#fff',560,110,52)}
+ if(t>=E.clip1&&t<E.grab+0.4){const p=pop(t,E.clip1+0.05,0.45);const q=ease((t-E.grab)/0.4);const sc=0.82*p*(1-0.85*q);
+  s+=`<g opacity="${1-q}">`+at(mix(540,290,q),mix(480,1735,q),sc,`<rect x="-366" y="-422" width="732" height="844" rx="40" fill="${GD}" stroke="${INK}" stroke-width="8"/><image href="file:///home/user/castle/promo6/assets/q_crop.jpg" x="-350" y="-406" width="700" height="812"/>`)+'</g>';
+  const b=pop(t,E.know-0.05,0.4);if(b>0&&t<E.grab)s+=chip('💡 أنا بعرف الجواب!',540,935,b,GRN,'#fff',560,105,50)}
  if(t>=E.a3-0.1&&t<E.gp-0.1){const r=t-E.a3;s+=at(540,520,pop(t,E.a3-0.05,0.45),emo('⏰',0,60,180)+`<line x1="0" y1="0" x2="${55*Math.sin(r*8)}" y2="${-55*Math.cos(r*8)}" stroke="#000" stroke-width="0"/>`);
-  const z=pop(t,E.m4,0.4);if(z>0)s+=at(540,880,z,emo('🤫',-90,40,130)+emo('😂',90,40,130))}
+  const z=pop(t,E.m4+0.6,0.4);if(z>0)s+=at(540,860,z,emo('😂',0,40,140))}
  if(t>=E.gp-0.1){const g=pop(t,E.gp,0.5);s+=at(540,520,g,`<image href="file:///home/user/castle/promo5/assets/logo.png" x="-200" y="-200" width="400" height="400"/>`)+at(540,890,pop(t,E.gp+0.25,0.45),stroke('حمّل أبطال القلعة الآن',0,0,74,GD2))+at(540,1070,pop(t,E.gp+0.5,0.45)*(1+0.03*Math.sin(t*6)),gplay())}
  return s}
 function later(t){const a=E.later,b=E.a3-0.15;if(t<a||t>b)return '';const k=Math.min(ease((t-a)/0.3),1-ease((t-b+0.3)/0.3));
  return `<g opacity="${k}"><rect width="${W}" height="${H}" fill="${INK}"/>`+at(540,820,pop(t,a+0.1,0.5),emo('⏰',0,60,220))+at(540,1080,pop(t,a+0.3,0.45),stroke('بعد ساعة…',0,0,110,GD2))+'</g>'}
-function chars(t){const k=lay(t);const swap=t>=E.grab+0.15;
- const oM={m:mouth('M',t),look:1,blink:(t%3.6)<0.12,pose:'akimbo',brow:-0.5},oA={m:mouth('A',t),look:-1,lookUp:-0.7,blink:((t+1.3)%3.9)<0.12,pose:'hold'};
- if(t>=L.A1.st-0.1){oA.lookUp=0;oA.pose='talk'}
- if(t>=L.M2.st-0.1){oM.brow=0.7;oM.pose='talk'}
- if(t>=E.clip1){oM.brow=0.9;oM.pose='talk';oA.pose='idle';oA.brow=0.3}
- if(swap){oM.pose='hold';oM.look=0;oM.lookUp=-0.7;oM.brow=0.3}
- if(t>=E.a3-0.2){oA.pose='akimbo';oA.brow=-0.6;oA.look=-1;oM.pose='hold';oM.lookUp=-0.7}
- if(t>=E.m4-0.05&&t<E.gp){oM.pose='shh';oM.look=1;oM.lookUp=0}
- if(t>=E.gp-0.1){oM.pose='cheer';oA.pose='cheer';oA.brow=0.4;oM.lookUp=0;oA.lookUp=0}
+const HOLD=[[-92,-235],[92,-235]],PH=[0,-250,0,1];
+function chars(t){const k=lay(t);const g0=E.grab,g1=E.grab+0.35;
+ const oM={m:mouth('M',t),look:1,blink:(t%3.6)<0.12,pose:'idle',handR:[250+6*Math.sin(t*9),-470],brow:-0.6},oA={m:mouth('A',t),look:-1,lookUp:-0.8,blink:((t+1.3)%3.9)<0.12,hands:HOLD,phone:PH};
+ if(t>=L.A1.st-0.1){oA.lookUp=0;oA.brow=0.3}
+ if(t>=L.M2.st-0.1){oM.brow=0.7;oM.handR=[250+25*Math.sin(t*5),-330+20*Math.sin(t*4)]}
+ if(t>=E.clip1){delete oM.handR;oM.pose='idle';oM.look=0.4;oM.lookUp=0.8;oM.brow=0.9;oA.lookUp=0.6;oA.look=-0.3}
+ if(t>=g0){delete oA.hands;delete oA.phone;oA.pose='idle';oA.lookUp=0;oA.look=-1;oA.brow=0.5}
+ if(t>=g1){delete oM.handR;oM.hands=HOLD;oM.phone=PH;oM.look=0;oM.lookUp=-0.8;oM.brow=0.3}
+ if(t>=E.a3-0.2){oA.pose='idle';oA.handL=[-250-6*Math.sin(t*9),-470];oA.brow=-0.6;oA.look=-1}
+ if(t>=E.m4-0.05&&t<E.gp-0.1){oM.look=1;oM.lookUp=0;oM.brow=-0.3}
+ if(t>=E.gp-0.1){delete oA.handL;oA.pose='cheer';oA.brow=0.4;oA.lookUp=0;oM.lookUp=0;oM.look=0.5}
  if(k>=1)return '';let s=guy('M',290,1985,1,oM,t)+guy('A',790,1985,1,oA,t);
- // phone
- const g=ease((t-E.grab)/0.35);if(!(t>=E.m4-0.05&&t<E.gp)&&t<E.gp-0.1||g<1){const px=mix(790,290,g),py=1800-Math.sin(g*Math.PI)*160;if(t<L.A1.st-0.1||oA.pose==='hold'&&!swap||swap&&oM.pose==='hold'||g>0&&g<1)s+=at(px,py,1,`<g transform="rotate(${mix(-12,12,g)})">${phoneG()}</g>`)}
+ if(t>=g0&&t<g1){const q=ease((t-g0)/0.35);s+=at(mix(790,290,q),1735-Math.sin(q*Math.PI)*170,1,`<g transform="rotate(${-25*Math.sin(q*Math.PI)})">${phoneBack()}</g>`)}
+ if(t>=E.m4-0.05&&t<E.gp-0.1)s+=at(500,1260,pop(t,E.m4-0.05,0.4),emo('🤫',0,0,110));
  return `<g opacity="${1-k}" transform="translate(0,${k*300})">${s}</g>`}
 const CHK=[];IDS.forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach(w=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,—]$/.test(w[0])){CHK.push({w:cur,sp:ln.sp});cur=[]}});if(cur.length)CHK.push({w:cur,sp:ln.sp})});
 CHK.forEach((c,i)=>{const l=c.w[c.w.length-1][2];c.end=(i+1<CHK.length&&CHK[i+1].w[0][1]-l<0.45)?CHK[i+1].w[0][1]:l+0.3});

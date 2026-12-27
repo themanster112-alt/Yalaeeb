@@ -2,7 +2,7 @@ import json,subprocess,numpy as np,os,shutil
 D='/home/user/castle/promo6';FPS=30
 Rows=[l.rstrip('\n').split('\t') for l in open(f'{D}/lines.tsv',encoding='utf8')];IDS=[r[0] for r in Rows];SPK={r[0]:r[1] for r in Rows}
 def dur(i):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'{D}/vo/{i}.wav'],capture_output=True,text=True).stdout)
-GAP={'A1':0.35,'M2':0.4,'A2':0.5,'M3':0.6,'A3':2.0,'M4':0.35,'A4':0.9}
+GAP={'A1':0.35,'M2':0.4,'A2':0.5,'M3':1.5,'A3':2.0,'M4':0.35,'A4':0.9}
 L={};t=0.6
 for k,i in enumerate(IDS):
     d=dur(i);t+=GAP.get(i,0.4) if k else 0
@@ -14,14 +14,14 @@ def fw(i,sub,n=0):
 nxt=lambda i:st(IDS[IDS.index(i)+1]) if IDS.index(i)+1<len(IDS) else T
 J='drive/'
 SEG=[];shutil.rmtree(f'{D}/fr',ignore_errors=True)
-c=[st('A2')-0.2,fw('A2','ألعاب')-0.15,fw('A2','وبركّب')-0.15,fw('A2','وبنافس')-0.15,st('M3')-0.3]
+c=[st('A2')-0.2,fw('A2','ألعاب')-0.15,fw('A2','وبركّب')-0.15,fw('A2','وبنافس')-0.15,st('M3')-1.3]
 segs=[(J+'04-castle-quiz.mp4',3.0),(J+'11-memory.mp4',10.0),(J+'10-word-build.mp4',3.0),(J+'12-online-lobby.mp4',9.0)]
 for k,(f,ss) in enumerate(segs):
     n=len(SEG);t0,t1=round(c[k],3),round(c[k+1],3);os.makedirs(f'{D}/fr/s{n}')
     subprocess.run(['ffmpeg','-v','error','-y','-ss',str(ss),'-t',str(t1-t0+0.2),'-i',f'{D}/in/{f}','-vf','fps=30,scale=600:-1','-q:v','4',f'{D}/fr/s{n}/%05d.jpg'],check=True)
     SEG.append({'t0':t0,'t1':t1,'n':n,'cnt':len(os.listdir(f'{D}/fr/s{n}')),'line':'A2'})
 E={'hour':fw('M1','ساعة'),'leave':fw('M1','اتركه'),'learn':fw('A1','بتعلّم'),'show':fw('M2','ورجيني'),'c1':fw('A2','أسئلة'),'c2':fw('A2','ألعاب'),'c3':fw('A2','وبركّب'),'c4':fw('A2','وبنافس'),
- 'know':fw('M3','بعرف'),'grab':fw('M3','هات'),'later':round(en('M3')+0.35,3),'a3':st('A3'),'m4':st('M4'),'gp':st('A4'),'end':en('A4'),'clip0':st('A2')-0.25,'clip1':st('M3')-0.3}
+ 'know':fw('M3','بعرف'),'grab':fw('M3','هات'),'later':round(en('M3')+0.35,3),'a3':st('A3'),'m4':st('M4'),'gp':st('A4'),'end':en('A4'),'clip0':st('A2')-0.25,'clip1':st('M3')-1.3}
 def pcm(f):
     r=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'],capture_output=True);return np.frombuffer(r.stdout,np.int16).astype(float)/32768
 env={'A':np.zeros(N),'M':np.zeros(N)}
