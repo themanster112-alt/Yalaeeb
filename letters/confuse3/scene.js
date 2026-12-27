@@ -53,9 +53,11 @@ function okmark(x,y,p){return p<=0?'':at(x,y,p,emo('✅',0,30,100))}
 function dogPic(t){const w=Math.sin(t*10)*6;return `<g transform="rotate(${w} 0 140)">${emo('🐕',0,60,230)}</g>`+[0,1,2].map(k=>`<path d="M${125+k*14},${-10-k*20} q14,${-8} 22,0" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round" opacity="${0.5+0.5*Math.sin(t*14+k)}"/>`).join('')}
 function catPic(t){const b=Math.abs(Math.sin(t*6))*10;return `<ellipse cx="60" cy="95" rx="110" ry="28" fill="#E05A4F" stroke="${OL}" stroke-width="6"/><ellipse cx="60" cy="80" rx="90" ry="16" fill="#C8955A"/>`+`<g transform="translate(-40,${b})">${emo('🐈',0,60,200)}</g>`}
 // ---- scenes
+let _cv;function MW(str,size){if(!_cv)_cv=document.createElement('canvas').getContext('2d');_cv.font=`800 ${size}px ${LAT}`;return _cv.measureText(str).width}
 function sh(t){let s=minilogo(t);const p=pop(t,0.4,0.45);
  if(p>0)s+=at(540,640,p,card(980,170,sent(`The dog is wagging ${G("it's",RED)} tail.`,0,20,54),'#fff',9,RED));
- const x=pop(t,L.P1.st+L.P1.d-0.6,0.4);if(x>0){s+=xmark(560,470,x);s+=`<line x1="490" y1="625" x2="${490+150*ease((t-L.P1.st-L.P1.d+0.6)/0.3)}" y2="625" stroke="${RED}" stroke-width="9"/>`}
+ const x=pop(t,L.P1.st+L.P1.d-0.6,0.4);if(x>0){const m=MW("it's",54),pre=MW('The dog is wagging ',54),all=MW("The dog is wagging it's tail.",54);const x0=540-all/2+pre,cx=x0+m/2;
+  s+=xmark(cx,480,x);s+=`<line x1="${x0-8}" y1="641" x2="${x0-8+(m+16)*ease((t-L.P1.st-L.P1.d+0.6)/0.3)}" y2="641" stroke="${RED}" stroke-width="9" stroke-linecap="round"/>`}
  const w=pop(t,E.why,0.45);if(w>0){s+=at(540,1050+Math.sin(t*4)*8,w,emo('🤔',0,50,170));s+=pill('ليش؟',540,1250,pop(t,E.why+0.3,0.4),MU,OL,260,100,54)}
  return s}
 function s0(t){let s='';const lo=t<E.i0-0.3?1:1-ease((t-E.i0+0.3)/0.4);if(lo>0)s+=`<g opacity="${lo}">`+at(540,400,pop(t,SC[1]+0.1,0.6),logo(0,0,230,t))+(pop(t,E.ser,0.45)>0?pill('🔀 لا تلخبط بينهم!',540,780,pop(t,E.ser,0.45),OL,'#fff',600,130,58):'')+'</g>';
