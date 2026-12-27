@@ -95,7 +95,7 @@ function topL(t){let s='';
  return s}
 function later(t){const a=E.later,b=E.a3-0.15;if(t<a||t>b)return '';const k=Math.min(ease((t-a)/0.3),1-ease((t-b+0.3)/0.3));
  return `<g opacity="${k}"><rect width="${W}" height="${H}" fill="${INK}"/>`+at(540,820,pop(t,a+0.1,0.5),emo('⏰',0,60,220))+at(540,1080,pop(t,a+0.3,0.45),stroke('بعد ساعة…',0,0,110,GD2))+'</g>'}
-const HOLD=[[-92,-235],[92,-235]],PH=[0,-250,0,1];
+const HOLD=[[-68,-230],[68,-230]],PH=[0,-240,0,0.68];
 function chars(t){const k=lay(t);const g0=E.grab,g1=E.grab+0.35;
  const oM={m:mouth('M',t),look:1,blink:(t%3.6)<0.12,pose:'idle',handR:[250+6*Math.sin(t*9),-470],brow:-0.6},oA={m:mouth('A',t),look:-1,lookUp:-0.8,blink:((t+1.3)%3.9)<0.12,hands:HOLD,phone:PH};
  if(t>=L.A1.st-0.1){oA.lookUp=0;oA.brow=0.3}
@@ -107,7 +107,7 @@ function chars(t){const k=lay(t);const g0=E.grab,g1=E.grab+0.35;
  if(t>=E.m4-0.05&&t<E.gp-0.1){oM.look=1;oM.lookUp=0;oM.brow=-0.3}
  if(t>=E.gp-0.1){delete oA.handL;oA.pose='cheer';oA.brow=0.4;oA.lookUp=0;oM.lookUp=0;oM.look=0.5}
  if(k>=1)return '';let s=guy('M',290,1985,1,oM,t)+guy('A',790,1985,1,oA,t);
- if(t>=g0&&t<g1){const q=ease((t-g0)/0.35);s+=at(mix(790,290,q),1735-Math.sin(q*Math.PI)*170,1,`<g transform="rotate(${-25*Math.sin(q*Math.PI)})">${phoneBack()}</g>`)}
+ if(t>=g0&&t<g1){const q=ease((t-g0)/0.35);s+=at(mix(790,290,q),1735-Math.sin(q*Math.PI)*170,1,`<g transform="rotate(${-25*Math.sin(q*Math.PI)}) scale(0.68)">${phoneBack()}</g>`)}
  if(t>=E.m4-0.05&&t<E.gp-0.1)s+=at(500,1260,pop(t,E.m4-0.05,0.4),emo('🤫',0,0,110));
  return `<g opacity="${1-k}" transform="translate(0,${k*300})">${s}</g>`}
 const CHK=[];IDS.forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach(w=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,—]$/.test(w[0])){CHK.push({w:cur,sp:ln.sp});cur=[]}});if(cur.length)CHK.push({w:cur,sp:ln.sp})});
