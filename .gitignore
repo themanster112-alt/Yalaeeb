@@ -217,3 +217,10 @@ letters/sayit/*.wav
 letters/sayit/*.mp4
 letters/sayit/*.log
 letters/sayit/page.html
+letters/sv_i/vo/
+letters/sv_i/test/
+letters/sv_i/chk/
+letters/sv_i/*.wav
+letters/sv_i/*.mp4
+letters/sv_i/*.log
+letters/sv_i/page.html
