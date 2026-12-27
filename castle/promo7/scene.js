@@ -26,6 +26,7 @@ function img(sg,t,full){const f=Math.max(1,Math.min(sg.cnt,1+Math.floor((t-sg.t0
 function rect(inner){const w=560,h=1240;return at(540,170+h/2,1,`<defs><clipPath id="rc"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="44"/></clipPath></defs><rect x="${-w/2-14}" y="${-h/2-14}" width="${w+28}" height="${h+28}" rx="56" fill="${GD}" stroke="${INK}" stroke-width="6"/><g clip-path="url(#rc)"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="#000"/>${inner}</g>`)}
 function gplay(){return `<rect x="-300" y="-70" width="600" height="140" rx="30" fill="#000" stroke="${GD}" stroke-width="5"/><path d="M-250,-40 L-250,40 L-180,0Z" fill="${GRN}"/><path d="M-250,-40 L-180,0 L-205,14Z" fill="#4FA3E0"/>`+txt('GET IT ON',40,-12,28,'#ddd',LAT)+txt('Google Play',40,40,54,'#fff',LAT)}
 const C=[['c1','❓ أسئلة معلومات','#4FA3E0'],['c2','🎯 ألعاب تركيز','#B36BE0'],['c3','🔤 تركيب كلمات',GRN],['c4','🏆 منافسة أونلاين',RED]];
+const ENDC=(()=>{const w=L.M4.words;const k=w.findIndex(x=>x[0].includes('أنا'));return L.M4.st+(k>0?w[k][1]:w[0][2])-0.05})();
 function scene(t){const sg=segAt(t);let s='';
  if(t>=E.later&&t<L.A3.st-0.15){const a=E.later,b=L.A3.st-0.15;s+=bgN()+at(540,820,pop(t,a+0.05,0.5),emo('⏰',0,60,240))+at(540,1090,pop(t,a+0.25,0.45),stroke('بعد ساعة…',0,0,120,GD2));return s}
  if(!sg)return bgN();
@@ -35,8 +36,8 @@ function scene(t){const sg=segAt(t);let s='';
  else{s+=bgN()+at(540,85,1,stroke('🏰 أبطال القلعة',0,22,62,GD2))+rect(img(sg,t,false));
   if(t<E.clip1)C.forEach(([e,lab,col],j)=>{const nx=j+1<C.length?E[C[j+1][0]]:E.clip1;if(t>=E[e]-0.1&&t<nx)s+=chip(lab,540,1500,pop(t,E[e]-0.1,0.4),col,'#fff',520,104,48)});
   else{s+=chip('❓ سؤال من اللعبة',540,1500,pop(t,E.clip1+0.05,0.4),'#4FA3E0','#fff',480,104,48)}}
- if(t>=E.gp-0.1){const k=ease((t-E.gp+0.1)/0.4);s+=`<rect width="${W}" height="${H}" fill="${NV}" opacity="${0.88*k}"/>`;
-  s+=at(540,600,pop(t,E.gp,0.5),`<image href="file:///home/user/castle/promo7/assets/logo.png" x="-210" y="-210" width="420" height="420"/>`)+at(540,1000,pop(t,E.gp+0.25,0.45),stroke('حمّل أبطال القلعة الآن',0,0,76,GD2))+at(540,1190,pop(t,E.gp+0.5,0.45)*(1+0.03*Math.sin(t*6)),gplay())}
+ if(t>=ENDC){const k=ease((t-ENDC)/0.4);s+=`<rect width="${W}" height="${H}" fill="${NV}" opacity="${0.88*k}"/>`;
+  s+=at(540,600,pop(t,ENDC+0.1,0.5),`<image href="file:///home/user/castle/promo7/assets/logo.png" x="-210" y="-210" width="420" height="420"/>`)+at(540,1000,pop(t,ENDC+0.35,0.45),stroke('حمّل أبطال القلعة الآن',0,0,76,GD2))+at(540,1190,pop(t,ENDC+0.6,0.45)*(1+0.03*Math.sin(t*6)),gplay())}
  return s}
 const CHK=[];IDS.forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach(w=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,—]$/.test(w[0])){CHK.push({w:cur,sp:ln.sp});cur=[]}});if(cur.length)CHK.push({w:cur,sp:ln.sp})});
 CHK.forEach((c,i)=>{const l=c.w[c.w.length-1][2];c.end=(i+1<CHK.length&&CHK[i+1].w[0][1]-l<0.45)?CHK[i+1].w[0][1]:l+0.3});
