@@ -1,6 +1,7 @@
 # two-voice lines -> vo/<id>.wav (trimmed) + vo/<id>.words.json + vo/<id>.ts.json (chars)
 import json,subprocess,time,os,sys,base64,re
 V={'A':("jfMoB4tGRrc1xN0Tm05l",{"stability":0.0,"similarity_boost":0.8,"style":0.5,"speed":1.1}),
+   'M':("zAHOVUiYXuxggpSljiCQ",{"stability":0.0,"similarity_boost":0.8,"style":0.5,"speed":1.05}),
    'B':("H48IdiQwyf50CXpP0dy0",{"stability":0.0,"similarity_boost":0.8,"style":0.6,"speed":1.08})}
 def BODY(sp,t): return {"text":t,"model_id":"eleven_v4","voice_settings":V[sp][1]}
 for ln in open('lines.tsv',encoding='utf8'):
