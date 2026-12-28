@@ -48,11 +48,18 @@ function scene(t){let s=bg(t);
    s+=bar(t,E.r4b,XB,MC,2.5/5,'2.5 مليار دولار','سعر الشراء 2014')+bar(t,E.r4a,XA,RB,4.9/5,'4.9 مليار دولار','إيرادات 2025');
    s+=badge(t,E.r4a+1.0,540,1450,'×2',RB,LAT);if(t>=E.r4i&&t<E.r4b)s+=at(XA,1100,pop(t,E.r4i,0.4),`<rect x="-170" y="-60" width="340" height="120" rx="24" fill="#1F2740" stroke="${RB}" stroke-width="5"/>`+emo('🛒',0,-2,54)+txt('مشتريات جوا اللعبة',0,44,30,'#fff'));s+=src('Roblox Q4 2025 shareholder letter')}
   return s}
- if(t<E.e1-0.1){s+=at(540,560,pop(t,E.b1,0.5)*1.3,rbIcon())+at(540,300,pop(t,E.b1+0.2,0.45),stroke('🤯 أغرب رقم',0,0,80,'#FFD54A'));
+ if(t<E.b2-0.1){s+=at(540,560,pop(t,E.b1,0.5)*1.3,rbIcon())+at(540,300,pop(t,E.b1+0.2,0.45),stroke('🤯 أغرب رقم',0,0,80,'#FFD54A'));
   s+=at(540,960,pop(t,E.b1n,0.5)*(1+0.03*Math.sin(t*6)),stroke('⁦+1.5⁩ مليار دولار',0,0,104,'#7CFF8A',AR,BG1))+at(540,1110,pop(t,E.b1n+0.3,0.4),stroke('🛠️ ربح صنّاع الألعاب على روبلوكس',0,0,46,'#fff'))+at(540,1180,pop(t,E.b1n+0.5,0.4),txt('بسنة 2025 لحالها',0,0,40,'#B8C0D8'));
   s+=src('Roblox Q4 2025 shareholder letter');return s}
- s+=heads(t,1,620)+at(540,330,pop(t,E.e1,0.45),stroke('وانت؟ مع مين؟',0,0,100,'#FFD54A'))+at(540,1100,pop(t,E.e1+1.0,0.45)*(1+0.06*Math.sin(t*7)),emo('👇',0,40,140));
+ if(t<E.e1-0.1){s+=heads(t)+title(t,E.b2,'🛠️ صنّاع الألعاب')+baseLine();
+  s+=bar(t,E.b2,XA,RB,1,'1.5 مليار دولار','بسنة وحدة (2025)')+bar(t,E.b2n,XB,MC,0.35/1.5,'350 مليون دولار','بـ7 سنين (2014 - 2021)');
+  s+=badge(t,E.b2s,XB,1440,'⏳ 7 سنين',MC)+badge(t,E.b2s,XA,1440,'⚡ سنة وحدة',RB);s+=src('Roblox Q4 2025 · Microsoft earnings call 2021');return s}
+ s+=at(540,520,pop(t,E.e1,0.5)*1.2,rbIcon())+at(540,280,pop(t,E.e1+0.2,0.45),stroke('🛠️ وجهة صنّاع الألعاب',0,0,70,'#FFD54A'));
+ if(t>=E.e1q)s+=at(540,830,pop(t,E.e1q,0.45),stroke('حابب تصير واحد منهم؟',0,0,80,'#fff'));
+ if(t>=E.e1p)s+=at(540,1000,pop(t,E.e1p,0.45),`<rect x="-330" y="-60" width="660" height="120" rx="60" fill="${GRN}" stroke="#fff" stroke-width="5"/>`+txt('💡 مش لازم تكون مبرمج!',0,18,52,'#fff'));
+ if(t>=E.e1f)s+=at(540,1200,pop(t,E.e1f,0.45)*(1+0.04*Math.sin(t*7)),`<rect x="-300" y="-70" width="600" height="140" rx="70" fill="${RB}" stroke="#fff" stroke-width="6"/>`+txt('🔔 تابعني',0,22,62,'#fff'));
  s+=at(540,1880,1,txt('🎮 اللاعب الذكي',0,0,36,'#8A93AE'));return s}
+
 const CHK=[];IDS.forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach(w=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,—]$/.test(w[0])){CHK.push({w:cur,sp:ln.sp});cur=[]}});if(cur.length)CHK.push({w:cur,sp:ln.sp})});
 CHK.forEach((c,i)=>{const l=c.w[c.w.length-1][2];c.end=(i+1<CHK.length&&CHK[i+1].w[0][1]-l<0.45)?CHK[i+1].w[0][1]:l+0.3});
 function caps(t){const c=CHK.filter(c=>t>=c.w[0][1]-0.05&&t<c.end).pop();if(!c)return '';const k=c.w.filter(w=>t>=w[1]-0.03).length-1;
