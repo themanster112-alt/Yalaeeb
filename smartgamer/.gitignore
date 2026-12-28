@@ -1,2 +1,8 @@
 ref1/
 voice/
+vs1/vo/
+vs1/chk/
+vs1/*.wav
+vs1/*.mp4
+vs1/*.log
+vs1/page.html
