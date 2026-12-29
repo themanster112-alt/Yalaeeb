@@ -32,17 +32,17 @@ function card(x,y,w,h,inner,stc='#FFD54A'){return at(x,y,1,`<rect x="${-w/2}" y=
 function xcross(t,t0){if(t<t0)return '';const k=ease((t-t0)/0.3);return `<line x1="-250" y1="-60" x2="${-250+500*k}" y2="${-60+120*k}" stroke="${RB}" stroke-width="16" stroke-linecap="round"/>`}
 function clip(t){const sg=SEG.find(s=>t>=s.t0&&t<s.t1)||(t<SEG[0].t0?null:SEG[SEG.length-1]);if(!sg)return '';const f=Math.max(1,Math.min(sg.cnt,1+Math.floor((t-sg.t0)*30)));
  const w=960,h=434;return at(540,800,pop(t,SEG[0].t0,0.45),`<defs><clipPath id="cc"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="28"/></clipPath></defs><rect x="${-w/2-12}" y="${-h/2-12}" width="${w+24}" height="${h+24}" rx="38" fill="#FFD54A"/><g clip-path="url(#cc)"><image href="${FR}s${sg.n}/${String(f).padStart(5,'0')}.jpg" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/></g>`)}
-function scene(t){let s=bg(t);
+function content(t){let s='';
  if(t<E.d1-0.1){const sw=t>=E.h_make;
   s+=at(540,330,pop(t,0.1,0.45),stroke('بدل ما تلعب…',0,0,84,'#fff'));
-  s+=at(540,800,(sw?pop(t,E.h_make,0.45):pop(t,0.3,0.5))*1.0,emo(sw?'🛠️':'🎮',0,90,300));
+  s+=at(540,800,(sw?pop(t,E.h_make,0.45):pop(t,0.3,0.5))*1.0,emo(sw?'🛠️':'🎮',0,90+12*Math.sin(t*4),300));
   if(sw)s+=at(540,1150,pop(t,E.h_make+0.15,0.45),stroke('اعمل لعبتك! 🔥',0,0,96,'#FFD54A'));return s}
  if(t<E.n1-0.1){s+=at(540,720,pop(t,E.d1,0.5)*1.3,rbIcon());
   ['🧑','👦','👧','🧒'].forEach((e,j)=>{const a=j*Math.PI/2+0.4+t*0.3;s+=at(540+300*Math.cos(a),720+260*Math.sin(a),pop(t,E.d_fr+j*0.15,0.4),emo(e,0,40,120))});
   s+=at(540,330,pop(t,E.d_fr,0.45),stroke('العب مع صحابك 🎉',0,0,78,'#fff'));
   if(t>=E.d_money)s+=at(540,1180,pop(t,E.d_money,0.45),stroke('💰 مصدر دخل؟',0,0,90,'#7CFF8A',AR,BG1));return s}
  if(t<E.o1-0.1){s+=at(540,330,pop(t,E.n1,0.45),stroke('🛠️ صنّاع الألعاب على روبلوكس',0,0,58,'#FFD54A'));
-  s+=at(540,720,pop(t,E.n_num,0.5)*(1+0.03*Math.sin(t*6)),stroke('⁦+1.5⁩ مليار دولار',0,0,104,'#7CFF8A',AR,BG1))+at(540,840,pop(t,E.n_num+0.3,0.4),txt('أرباحهم بسنة 2025',0,0,44,'#B8C0D8'));
+  s+=at(540,720,pop(t,E.n_num,0.5)*(1+0.03*Math.sin(t*6)),stroke('⁦+'+(1.5*ease((t-E.n_num)/1.3)).toFixed(1)+'⁩ مليار دولار',0,0,104,'#7CFF8A',AR,BG1))+at(540,840,pop(t,E.n_num+0.3,0.4),txt('أرباحهم بسنة 2025',0,0,44,'#B8C0D8'));
   s+=badge(t,E.n_not,540,1020,'⚠️ مش كلهم بيربحوا',RB);if(t>=E.n_door)s+=at(540,1220,pop(t,E.n_door,0.45),stroke('🚪 بس الباب مفتوح',0,0,74,'#fff'));
   s+=src('Roblox Q4 2025 shareholder letter');return s}
  if(t<E.s1-0.1){s+=at(540,330,pop(t,E.o1,0.45),stroke('استنى شوي… ✋',0,0,84,'#fff'));
@@ -56,10 +56,26 @@ function scene(t){let s=bg(t);
    if(t>=E[k]-0.1)s+=at(540,560+j*270,pop(t,E[k]-0.1,0.45),card(0,0,860,220,`<circle cx="340" cy="0" r="56" fill="${RB}"/>`+txt(n,340,22,64,'#fff',LAT)+txt(a,-50,-14,58,'#fff')+txt(b,-50,58,40,'#B8C0D8')))});return s}
  if(t<E.e1-0.1){s+=at(540,330,pop(t,SEG[0].t0,0.45),stroke('🎮 ماب «يا لعيب»',0,0,80,'#FFD54A'))+clip(t);
   s+=badge(t,E.p_no,540,1150,'✅ بدون ما أكون مبرمج',GRN);return s}
- s+=at(540,330,pop(t,E.e1,0.45),stroke('شو فكرة لعبتك؟',0,0,96,'#FFD54A'))+at(540,640,pop(t,E.e1+0.2,0.5),emo('💡',0,90,240));
+ s+=at(540,330,pop(t,E.e1,0.45),stroke('شو فكرة لعبتك؟',0,0,96,'#FFD54A'))+at(540,640,pop(t,E.e1+0.2,0.5),emo('💡',0,90+10*Math.sin(t*4),240));
  if(t>=E.e_eval)s+=at(540,900,pop(t,E.e_eval,0.45),card(0,0,780,130,txt('👇 اكتبها، وأنا بقيّمها',0,20,58,'#fff')));
  if(t>=E.e_fol)s+=at(540,1120,pop(t,E.e_fol,0.45)*(1+0.04*Math.sin(t*7)),`<rect x="-300" y="-70" width="600" height="140" rx="70" fill="${RB}" stroke="#fff" stroke-width="6"/>`+txt('🔔 تابعني',0,22,62,'#fff'));
  s+=at(540,1880,1,txt('🎮 اللاعب الذكي',0,0,36,'#8A93AE'));return s}
+function bgLive(t){const f=Math.max(1,Math.min(1836,1+Math.floor(t*30)));const z=1.08+0.03*Math.sin(t*0.4);
+ return `<image href="${FR}bg/${String(f).padStart(5,'0')}.jpg" x="${540-540*z}" y="${960-960*z}" width="${1080*z}" height="${1920*z}" preserveAspectRatio="xMidYMid slice"/><rect width="${W}" height="${H}" fill="${BG1}" opacity="0.74"/><defs><radialGradient id="vg" cx="0.5" cy="0.45" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.7"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#vg)"/>`}
+function burst(t,t0,col='#FFD54A',n=14,cx=540,cy=800){if(t<t0||t>t0+0.9)return '';const k=(t-t0)/0.9;let o='';for(let i=0;i<n;i++){const a=i/n*Math.PI*2,r=80+380*ease(k);o+=`<circle cx="${cx+r*Math.cos(a)}" cy="${cy+r*Math.sin(a)}" r="${14*(1-k)+2}" fill="${col}" opacity="${1-k}"/>`}return o}
+function coins(t,t0){if(t<t0)return '';let o='';for(let i=0;i<16;i++){const x=60+(i*137)%960,sp=500+(i*53)%300,y=-120+((t-t0)*sp+i*170)%2100;o+=at(x,y,1,emo(i%3?'🪙':'💵',0,0,70),((t-t0)*120+i*40)%360)}return o}
+function rays(t,cx,cy){let o='';for(let i=0;i<12;i++){const a=i*30+t*25;o+=`<path d="M${cx},${cy} L${cx+700*Math.cos((a-5)*Math.PI/180)},${cy+700*Math.sin((a-5)*Math.PI/180)} L${cx+700*Math.cos((a+5)*Math.PI/180)},${cy+700*Math.sin((a+5)*Math.PI/180)}Z" fill="#FFD54A" opacity="0.10"/>`}return o}
+const SEC=[0,E.d1,E.n1,E.o1,E.s1,E.t1,SEG[0].t0,E.e1,TL.T];
+const SHK=[E.h_make,E.o_no,E.s_idea,E.n_num,E.e_fol];
+function scene(t){let s=bg(t);let i=0;while(i<SEC.length-2&&t>=SEC[i+1]-0.1)i++;
+ const a=SEC[i]-(i?0.1:0),b=SEC[i+1],k=ease((t-a)/0.4),dir=i%2?1:-1;
+ const zoom=1+0.04*clamp((t-a)/(b-a))+(1-k)*0.12;let dx=dir*(1-k)*700,dy=0;
+ SHK.forEach(x=>{if(t>=x&&t<x+0.35){const m=(1-(t-x)/0.35)*14;dx+=m*Math.sin(t*95);dy+=m*Math.cos(t*83)}});
+ if(i===1)s+=coins(t,E.d_money);
+ if(i===4&&t>=E.s_idea)s+=rays(t,540,780);
+ s+=`<g opacity="${clamp(k*1.6)}" transform="translate(${540+dx},${960+dy}) scale(${zoom}) translate(-540,-960)">`+content(t)+burst(t,E.h_make)+burst(t,E.s_idea,'#FFD54A',18,540,780)+burst(t,E.o_no,'#7CFF8A',14,540,1120)+'</g>';
+ return s}
+
 const CHK=[];IDS.forEach(id=>{const ln=L[id];let cur=[];ln.words.forEach(w=>{cur.push([w[0],ln.st+w[1],ln.st+w[2]]);if(cur.length===3||/[؟!،…?.:,—]$/.test(w[0])){CHK.push({w:cur,sp:ln.sp});cur=[]}});if(cur.length)CHK.push({w:cur,sp:ln.sp})});
 CHK.forEach((c,i)=>{const l=c.w[c.w.length-1][2];c.end=(i+1<CHK.length&&CHK[i+1].w[0][1]-l<0.45)?CHK[i+1].w[0][1]:l+0.3});
 function caps(t){const c=CHK.filter(c=>t>=c.w[0][1]-0.05&&t<c.end).pop();if(!c)return '';const k=c.w.filter(w=>t>=w[1]-0.03).length-1;
