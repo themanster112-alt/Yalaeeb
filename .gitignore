@@ -282,3 +282,12 @@ castle/promo8/*.wav
 castle/promo8/*.mp4
 castle/promo8/*.log
 castle/promo8/page.html
+letters/sv_o/in/
+letters/sv_o/vo/
+letters/sv_o/chk/
+letters/sv_o/img/
+letters/sv_o/*.wav
+letters/sv_o/*.mp4
+letters/sv_o/*.log
+letters/sv_o/page.html
+letters/sv_o/test/
