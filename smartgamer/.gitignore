@@ -13,3 +13,11 @@ make1/*.wav
 make1/*.mp4
 make1/*.log
 make1/page.html
+vs2/in/
+vs2/vo/
+vs2/fr/
+vs2/chk/
+vs2/*.wav
+vs2/*.mp4
+vs2/*.log
+vs2/page.html
