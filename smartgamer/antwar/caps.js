@@ -1,0 +1,22 @@
+// caption states -> caps/<mode>/c###.png + caps/<mode>/list.txt (concat demuxer)
+const {chromium}=require('playwright');const fs=require('fs');
+const mode=process.argv[2],W=+process.argv[3],H=+process.argv[4];const k=W/1080;
+const tl=JSON.parse(fs.readFileSync('tl.json'));const dir=`caps/${mode}`;fs.mkdirSync(dir,{recursive:true});
+const clean=s=>s.replace(/[…،,:.!؟?]+/g,'').trim();
+// chunks: max 3 words, break after punctuation
+let st=[];
+for(const l0 of tl.L){const l={w:[]};for(const w of l0.w){const p=l.w[l.w.length-1];if(p&&/^[A-Za-z]+$/.test(clean(p[0]))&&/^[A-Za-z]+[…،,:.!؟?]*$/.test(w[0])){p[0]=clean(p[0])+'\u00a0'+w[0];p[2]=w[2]}else l.w.push([...w])}let ch=[];const flush=()=>{if(ch.length){st.push(ch);ch=[]}};
+ l.w.forEach((w,i)=>{ch.push(w);const nb=/^(VS|بلاي|الواي|حرب)$/.test(w[0]);if(!nb&&(ch.length>=3||/[…،,:.!؟?]$/.test(w[0])))flush()});flush()}
+let ev=[];// [t,html]
+st.forEach(ch=>ch.forEach((w,j)=>{const html=ch.map((x,m)=>{const c=clean(x[0]);const t=/[A-Za-z]/.test(c)?`<bdi dir="ltr">${c}</bdi>`:c;return m===j?`<span class="hi">${t}</span>`:t}).join(' ');ev.push([w[1],html,ch[ch.length-1][2]])}));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:W,height:H}});
+ const css=`body{margin:0;background:transparent}div{position:absolute;top:${Math.round(250*k)}px;width:100%;text-align:center;direction:rtl;font-family:'Noto Sans','Noto Kufi Arabic';font-weight:700;font-size:${Math.round(78*k)}px;color:#fff;text-shadow:0 ${4*k}px ${18*k}px rgba(0,0,0,.7);white-space:nowrap}
+ .hi{background:#E8571B;padding:0 ${20*k}px;border-radius:${16*k}px;display:inline-block;line-height:1.4}`;
+ const shot=async(html,f)=>{await p.setContent(`<html><head><style>${css}</style></head><body><div>${html}</div></body></html>`);await p.screenshot({path:f,omitBackground:true})};
+ await shot('',`${dir}/blank.png`);let list=[],t=0,n=0;
+ for(let i=0;i<ev.length;i++){const [a,html,cend]=ev[i];const nxt=i+1<ev.length?ev[i+1][0]:tl.T;
+  if(a>t){list.push(`file 'blank.png'\nduration ${(a-t).toFixed(3)}`);t=a}
+  const f=`c${String(n++).padStart(3,'0')}.png`;await shot(html,`${dir}/${f}`);
+  const end=Math.min(nxt,Math.max(cend+0.25,a+0.1));list.push(`file '${f}'\nduration ${(end-a).toFixed(3)}`);t=end}
+ if(t<tl.T)list.push(`file 'blank.png'\nduration ${(tl.T-t).toFixed(3)}`);list.push(`file 'blank.png'`);
+ fs.writeFileSync(`${dir}/list.txt`,list.join('\n')+'\n');await b.close();console.log('caps',n)})();
