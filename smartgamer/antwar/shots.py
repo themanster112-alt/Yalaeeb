@@ -69,6 +69,8 @@ def idle(o,t0,ph=0,yaw=13,nod=7,per=1.7):
             for kp in fc.keyframe_points:kp.interpolation='SINE';kp.easing='EASE_IN_OUT'
 def fly(o,t,d=0.45,depth=7):
     o['t_in']=t+d
+    if t>0.05:
+        sc0=o.scale.copy();o.scale=(0.001,)*3;o.keyframe_insert('scale',frame=1);o.keyframe_insert('scale',frame=F(t-0.02));o.scale=sc0;o.keyframe_insert('scale',frame=F(t))
     x,y,z=o.location;key(o,max(0,t-0.01),location=(x,y+depth,z-0.6));key(o,t+d*0.7,location=(x,y-0.18,z));key(o,t+d,location=(x,y,z))
     r=o.rotation_euler.copy();key(o,max(0,t-0.01),rotation_euler=(r.x,r.y+math.radians(18),r.z));key(o,t+d,rotation_euler=r)
 def away(o,t,d=0.35):
@@ -150,7 +152,7 @@ elif SHOT=='S08':
 elif SHOT=='S09':
     t1,t2,t3=wt('m',0.9),wt('q',1.9),wt('win',3.0)
     for i in range(4):
-        b_=asset(pa('Cube_Grass_Single'),0.8);b_.location=(-1.2+i*0.8,0,CZ-1.0+i*0.38);b_.rotation_euler=(0,0,math.radians(-20));pop(b_,t1-0.4+i*0.12,1,0.35)
+        b_=asset(pa('Cube_Grass_Single'),0.8);b_.location=(-1.2+i*0.8,0,CZ-1.0+i*0.38);b_.rotation_euler=(0,0,math.radians(-20));pop(b_,min(0.25,t1-0.4)+i*0.15,1,0.35)
     for i,n in enumerate(['Coin','Gem_Green','Coin']):
         c=asset(pa(n),0.45);c.location=(-1.2+i*0.8,0,CZ-0.3+i*0.38);pop(c,t2+i*0.12,1,0.35);key(c,t2,rotation_euler=(0,0,0));key(c,DUR,rotation_euler=(0,0,math.radians(400)))
     f=asset(pa('Goal_Flag'),1.1);f.location=(1.2,0,CZ+0.9);f.rotation_euler=(0,0,math.radians(-20));pop(f,t3,1,0.4)
@@ -190,6 +192,10 @@ elif SHOT=='S12':
     hb=empty((1.25,0,CZ-1.15));r=asset(A+'/models/lightbulb_01/lightbulb_01.gltf',1.4);r.parent=hb;r.location=(0,0,0)
     bpy.ops.object.light_add(type='POINT',location=(0,-0.15,0.22));pl=bpy.context.object;pl.parent=hb;pl.data.color=(1,0.62,0.25);pl.data.energy=300
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12,location=(0,0,0.22));g=bpy.context.object;g.parent=hb;g.data.materials.append(mat('glow',(1,0.55,0.15),0.4,30))
+    for o_ in r.children_recursive:
+        for ms_ in getattr(o_.data,'materials',[]) or []:
+            if ms_ and ms_.use_nodes and 'glass' in ms_.name.lower():ms_.blend_method='BLEND'
+    pl.data.energy=1200
     pop(hb,wt('idea',1.5),1,0.45)
     camera()
 for i,c in enumerate(CARDS):
