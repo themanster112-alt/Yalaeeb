@@ -83,6 +83,13 @@ def norm(root,new,target):
     for o in new:
         if o.parent is root:o.parent=inner
     inner.parent=root;inner.scale=(s,s,s);inner.location=-ctr*s;return root
+def bulb_on(t_on,strength=60):
+    for m in bpy.data.materials:
+        if 'emissive' in m.name.lower() and m.use_nodes:
+            for nd in m.node_tree.nodes:
+                if nd.type=='BSDF_PRINCIPLED':
+                    e=nd.inputs['Emission Strength'];nd.inputs['Emission Color'].default_value=(1,0.6,0.2,1)
+                    e.default_value=0;e.keyframe_insert('default_value',frame=F(max(0,t_on-0.1)));e.default_value=strength;e.keyframe_insert('default_value',frame=F(t_on+0.25))
 def asset(path,size):
     r,new=imp(path);return norm(r,new,size)
 PL=A+'/quaternius/ultimateplatformer'
@@ -109,14 +116,17 @@ elif SHOT=='S03':
     key(r,1.2,location=(0,0,CZ));key(r,1.45,location=(0,0,CZ+0.45));key(r,1.75,location=(0,0,CZ))
     camera()
 elif SHOT=='S04':
-    gs=[('STRATEGY','g0'),('ACTION','g1'),('ADVENTURE','g2')]
-    for i,(n,c) in enumerate(gs):
+    gs=['STRATEGY','ACTION','ADVENTURE'];cues=[wt('g0',3.5),wt('g1',4.6),wt('g2',5.4)]
+    for i,n in enumerate(gs):
         p=card(0,CZ+1.2-i*1.2);m=mat('gm'+n,(0.85,0.82,0.75),0.4)
         cube((0,0,0),(1.45,0.45,0.1),m,0.2,8,parent=p);cube((-1.12,0,0.11),(0.2,0.2,0.04),OR,0.08,parent=p);text(n,(0.15,0,0.12),0.34,DK,p)
-        fly(p,wt(c,0.6+i*0.6))
-    # strategy lights up orange at the end (that's our game)
-    bc=bpy.data.materials['gmSTRATEGY'].node_tree.nodes['Principled BSDF'].inputs['Base Color'];te=max(wt('g2',1.8)+0.9,DUR-1.0)
-    bc.default_value=(0.85,0.82,0.75,1);bc.keyframe_insert('default_value',frame=F(te));bc.default_value=(0.9,0.22,0.03,1);bc.keyframe_insert('default_value',frame=F(te+0.25))
+        fly(p,0.5+i*0.22)
+        bc=m.node_tree.nodes['Principled BSDF'].inputs['Base Color'];t0=cues[i]
+        seq=[(t0-0.05,(0.85,0.82,0.75,1)),(t0+0.08,(0.9,0.22,0.03,1))]
+        if i>0 or True:seq+=[(t0+0.7 if i>0 else 99,(0.9,0.22,0.03,1)),(t0+0.95 if i>0 else 99,(0.85,0.82,0.75,1))]
+        for tt,c in seq:
+            if tt<DUR:bc.default_value=c;bc.keyframe_insert('default_value',frame=F(tt))
+        p['pulse']=t0
     camera()
 elif SHOT=='S06':
     p=card(0,CZ+0.55);cube((0,0,0),(1.65,0.75,0.11),CRM,0.1,parent=p);cube((-1.33,0.48,0.12),(0.18,0.18,0.03),OR,0.05,parent=p)
@@ -177,6 +187,7 @@ elif SHOT=='S11':
     for o_ in r.children_recursive:
         for ms_ in getattr(o_.data,'materials',[]) or []:
             if ms_ and ms_.use_nodes and 'glass' in ms_.name.lower():ms_.blend_method='BLEND'
+    bulb_on(ton)
     key(r,0,rotation_euler=(0,0,math.radians(-30)));key(r,DUR,rotation_euler=(0,0,math.radians(30)))
     camera()
 elif SHOT=='S12':
@@ -190,12 +201,12 @@ elif SHOT=='S12':
         while t<DUR-0.3:
             key(d,t,location=(-0.55+i*0.55,0,0.14));key(d,t+0.18,location=(-0.55+i*0.55,0.22,0.14));key(d,t+0.36,location=(-0.55+i*0.55,0,0.14));t+=1.1
     hb=empty((1.25,0,CZ-1.15));r=asset(A+'/models/lightbulb_01/lightbulb_01.gltf',1.4);r.parent=hb;r.location=(0,0,0)
-    bpy.ops.object.light_add(type='POINT',location=(0,-0.15,0.22));pl=bpy.context.object;pl.parent=hb;pl.data.color=(1,0.62,0.25);pl.data.energy=300
+    bpy.ops.object.light_add(type='POINT',location=(0,-0.7,0.25));pl=bpy.context.object;pl.parent=hb;pl.data.color=(1,0.62,0.25);pl.data.energy=300
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12,location=(0,0,0.22));g=bpy.context.object;g.parent=hb;g.data.materials.append(mat('glow',(1,0.55,0.15),0.4,30))
     for o_ in r.children_recursive:
         for ms_ in getattr(o_.data,'materials',[]) or []:
             if ms_ and ms_.use_nodes and 'glass' in ms_.name.lower():ms_.blend_method='BLEND'
-    pl.data.energy=1200
+    pl.data.energy=1800;bulb_on(wt('idea',1.5))
     pop(hb,wt('idea',1.5),1,0.45)
     camera()
 for i,c in enumerate(CARDS):
