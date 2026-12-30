@@ -9,9 +9,9 @@ const CUE={S04:{g0:'استراتيجية',g1:'أكشن',g2:'مغامرة'},S06:{
   const wt={};for(const [k,word] of Object.entries(CUE[s.shot]||{})){const h=L[s.line].w.find(w=>w[0].includes(word));if(h)wt[k]=+(h[1]-s.a).toFixed(3)}
   const dur=s.b-s.a,n=Math.round(dur*Q.FPS),out=`fr2d/${mode}/${s.shot}`;fs.rmSync(out,{recursive:true,force:true});fs.mkdirSync(out,{recursive:true});
   const p=await b.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:Q.k});
-  await p.goto('file://'+path.resolve('mg/mg.html')+`?shot=${s.shot}&dur=${dur}&wt=${encodeURIComponent(JSON.stringify(wt))}`);
+  await p.goto('file://'+path.resolve('mg/mg.html')+`?shot=${s.shot}&dur=${dur}&words=${encodeURIComponent(JSON.stringify(L[s.line].w.map(w=>[w[0],+(w[1]-s.a).toFixed(3)])))}`);
   await p.waitForFunction(()=>window.ready);
-  const frames=chk?[Math.floor(n/3),n-2]:[...Array(n).keys()];
+  const frames=chk?[...new Set(L[s.line].w.map(w=>Math.min(n-1,Math.round((w[1]-s.a+.3)*Q.FPS))))]:[...Array(n).keys()];
   for(const f of frames){await p.evaluate(t=>window.seek(t),f/Q.FPS);await p.screenshot({path:`${out}/${chk?'chk_':''}${String(f+1).padStart(4,'0')}.jpg`,type:'jpeg',quality:92})}
   await p.close();console.log(s.shot,frames.length,'frames',((Date.now()-t0)/1000).toFixed(0)+'s')}
  await b.close()})();
