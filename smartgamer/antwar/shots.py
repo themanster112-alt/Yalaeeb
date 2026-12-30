@@ -32,6 +32,7 @@ def empty(loc=(0,0,0)):
 def key(o,t,**kw):
     for k,v in kw.items():setattr(o,k,v);o.keyframe_insert(k,frame=F(t))
 def pop(o,t,s=1.0,d=0.35):
+    o['t_in']=t+d
     key(o,max(0,t-0.001) if t>0 else 0,scale=(0.001,)*3) if t>0 else None
     o.scale=(0.001,)*3;o.keyframe_insert('scale',frame=max(1,F(t)));key(o,t+d*0.6,scale=(s*1.12,)*3);key(o,t+d,scale=(s,)*3)
 def drop(o,t,z1,h=5,d=0.32,squash=True):
@@ -42,107 +43,157 @@ def wt(name,default):return WT.get(name,default)
 def imp(path):
     before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=path);new=[o for o in bpy.data.objects if o not in before]
     root=empty();[setattr(o,'parent',root) for o in new if o.parent is None];return root,new
-bpy.ops.mesh.primitive_plane_add(size=400);fl=bpy.context.object;fl.data.materials.append(mat('fl',(0.03,0.03,0.035),0.55))
-bpy.ops.object.light_add(type='AREA',location=(-3,-3,6));L=bpy.context.object;L.data.energy=900;L.data.size=4;L.rotation_euler=(math.radians(35),0,math.radians(-45))
-bpy.ops.object.light_add(type='AREA',location=(4,2,3));L2=bpy.context.object;L2.data.energy=320;L2.data.size=3;L2.data.color=(1,0.55,0.25);L2.rotation_euler=(math.radians(60),0,math.radians(120))
-tg=empty((0,0,0.6));bpy.ops.object.camera_add();cam=bpy.context.object;sc.camera=cam;cam.data.lens=50
+# ---- front-facing stage: no floor, far dark backdrop, camera looks straight at the cards
+bpy.ops.mesh.primitive_plane_add(size=120,location=(0,7,0),rotation=(math.radians(90),0,0));bd=bpy.context.object;bd.data.materials.append(mat('bd',(0.035,0.035,0.042),0.7))
+bpy.ops.object.light_add(type='AREA',location=(-4,-7,5));L=bpy.context.object;L.data.energy=1400;L.data.size=6;L.rotation_euler=(math.radians(55),0,math.radians(-30))
+bpy.ops.object.light_add(type='AREA',location=(5,-4,-1));L2=bpy.context.object;L2.data.energy=500;L2.data.size=4;L2.data.color=(1,0.55,0.25);L2.rotation_euler=(math.radians(95),0,math.radians(50))
+bpy.ops.object.light_add(type='AREA',location=(0,4,4));L3=bpy.context.object;L3.data.energy=300;L3.data.size=8;L3.rotation_euler=(math.radians(-120),0,0)
+tg=empty((0,0,0));bpy.ops.object.camera_add();cam=bpy.context.object;sc.camera=cam;cam.data.lens=50
 tr=cam.constraints.new('TRACK_TO');tr.target=tg;tr.track_axis='TRACK_NEGATIVE_Z';tr.up_axis='UP_Y'
-def camera(p0,p1,t0=(0,0,0.6),t1=None):
+def camera(p0=(0.2,-10.6,0.25),p1=(-0.25,-9.4,-0.05),t0=(0,0,-0.15),t1=None):
     key(cam,0,location=p0);key(cam,DUR,location=p1);key(tg,0,location=t0);key(tg,DUR,location=t1 or t0)
     for o in (cam,tg):
         for fc in o.animation_data.action.fcurves:
             for k in fc.keyframe_points:k.interpolation='SINE';k.easing='EASE_IN_OUT'
-# ---------------- shots
+CZ=-0.75  # vertical centre of the content area (captions sit at the top)
+CARDS=[]
+def card(x,z,rot=0):
+    p=empty((x,0,z));p.rotation_euler=(math.radians(90),0,math.radians(rot));CARDS.append(p);return p
+def idle(o,t0,ph=0,yaw=13,nod=7,per=1.7):
+    r=o.rotation_euler.copy();t=t0;k=0
+    while t<DUR+per:
+        sg=1 if (k+ph)%2==0 else -1
+        key(o,t,rotation_euler=(r.x+math.radians(nod*sg*(0 if k==0 else 1)),r.y,r.z+math.radians(yaw*sg*(0 if k==0 else 1))));t+=per*(0.5 if k==0 else 1);k+=1
+    for fc in o.animation_data.action.fcurves:
+        if fc.data_path=='rotation_euler':
+            for kp in fc.keyframe_points:kp.interpolation='SINE';kp.easing='EASE_IN_OUT'
+def fly(o,t,d=0.45,depth=7):
+    o['t_in']=t+d
+    x,y,z=o.location;key(o,max(0,t-0.01),location=(x,y+depth,z-0.6));key(o,t+d*0.7,location=(x,y-0.18,z));key(o,t+d,location=(x,y,z))
+    r=o.rotation_euler.copy();key(o,max(0,t-0.01),rotation_euler=(r.x,r.y+math.radians(18),r.z));key(o,t+d,rotation_euler=r)
+def away(o,t,d=0.35):
+    x,y,z=o.location;key(o,t,location=(x,y,z));key(o,t+d,location=(x,y+2,z-6))
+def norm(root,new,target):
+    bpy.context.view_layer.update();ms=[o for o in new if o.type=='MESH']
+    pts=[o.matrix_world@mathutils.Vector(c) for o in ms for c in o.bound_box]
+    lo=mathutils.Vector([min(p[i] for p in pts) for i in range(3)]);hi=mathutils.Vector([max(p[i] for p in pts) for i in range(3)])
+    s=target/max(hi-lo);ctr=(lo+hi)/2;inner=empty();
+    for o in new:
+        if o.parent is root:o.parent=inner
+    inner.parent=root;inner.scale=(s,s,s);inner.location=-ctr*s;return root
+def asset(path,size):
+    r,new=imp(path);return norm(r,new,size)
+PL=A+'/quaternius/ultimateplatformer'
+def pa(n):return glob.glob(PL+f'/**/{n}.gltf',recursive=True)[0]
+def news_cards(t0=0.15):
+    heads=[('BREAKING','AI builds games'),('NEW AI MODEL','makes a full game'),('AI GAMES','everyone talks')];out=[]
+    for i,(h,sub) in enumerate(heads):
+        p=card([0,0.08,-0.06][i],CZ+1.25-i*1.25,[-3,2,-2][i]);p.scale=(0.9,0.9,0.9)
+        cube((0,0,0),(1.6,0.5,0.07),DK,0.08,parent=p);cube((-0.95,0.2,0.08),(0.55,0.11,0.03),OR,0.03,parent=p)
+        text(h,(-1.42,0.2,0.115),0.15,WH,p,'LEFT');text(sub,(-1.42,-0.1,0.09),0.26,WH,p,'LEFT')
+        for j in range(2):cube((-0.55+j*0.8,-0.36,0.08),(0.35+0.1*j,0.025,0.01),mat(f'g{i}{j}',(0.3,0.3,0.32)),0.01,parent=p)
+        fly(p,t0+i*0.45);out.append(p)
+    return out
 if SHOT=='S01':
-    heads=[('BREAKING','AI builds games'),('NEW AI MODEL','makes a full game'),('AI GAMES','everyone talks')]
-    for i,(h,s) in enumerate(heads):
-        p=empty((0.35+i*0.12,1.1-i*1.15,0.08+i*0.02));p.rotation_euler=(0,0,math.radians([-8,5,-4][i]))
-        cube((0,0,0),(1.55,0.5,0.06),DK,0.06,parent=p);cube((-0.95,0.18,0.07),(0.55,0.11,0.03),OR,0.03,parent=p)
-        text(h,(-1.4,0.18,0.105),0.15,WH,p,'LEFT');text(s,(-1.4,-0.12,0.075),0.24,WH,p,'LEFT')
-        for j in range(2):cube((-0.55+j*0.8,-0.36,0.07),(0.35+0.1*j,0.025,0.01),mat(f'g{i}{j}',(0.3,0.3,0.32)),0.01,parent=p)
-        drop(p,0.15+i*0.55,p.location.z,h=4,squash=False)
-    camera((0,-10.2,9.4),(0,-8.8,8.2),(0,0.1,-0.9))
+    news_cards();camera()
+elif SHOT=='S02':
+    cs=news_cards(-5)
+    for i,c in enumerate(cs):away(c,0.15+i*0.08)
+    h=card(0,CZ+0.1);cube((0,0,0),(1.25,0.75,0.1),OR,0.2,8,parent=h);text('HOW?',(0,0,0.12),0.75,WH,h);fly(h,0.6,0.5)
+    camera()
 elif SHOT=='S03':
-    r,_=imp(glob.glob(A+'/quaternius/ultimateplatformer/**/Cube_Question.gltf',recursive=True)[0]);r.scale=(1.3,)*3
-    r.location=(0,0,0);drop(r,0.1,0,h=6);key(r,0.1,rotation_euler=(0,0,math.radians(-35)));key(r,DUR,rotation_euler=(0,0,math.radians(20)))
-    key(r,1.1,location=(0,0,0));key(r,1.35,location=(0,0,0.5));key(r,1.6,location=(0,0,0))
-    camera((1.6,-10.5,5.0),(0.6,-9.0,4.3),(0,0,0.9))
+    r=asset(pa('Cube_Question'),2.0);r.location=(0,0,CZ);r.rotation_euler=(0,0,math.radians(-25))
+    fly(r,0.1,0.5);key(r,0.6,rotation_euler=(0,0,math.radians(-25)));key(r,DUR,rotation_euler=(0,0,math.radians(25)))
+    key(r,1.2,location=(0,0,CZ));key(r,1.45,location=(0,0,CZ+0.45));key(r,1.75,location=(0,0,CZ))
+    camera()
+elif SHOT=='S04':
+    gs=[('STRATEGY','g0'),('ACTION','g1'),('ADVENTURE','g2')]
+    for i,(n,c) in enumerate(gs):
+        p=card(0,CZ+1.2-i*1.2);m=mat('gm'+n,(0.85,0.82,0.75),0.4)
+        cube((0,0,0),(1.45,0.45,0.1),m,0.2,8,parent=p);cube((-1.12,0,0.11),(0.2,0.2,0.04),OR,0.08,parent=p);text(n,(0.15,0,0.12),0.34,DK,p)
+        fly(p,wt(c,0.6+i*0.6))
+    # strategy lights up orange at the end (that's our game)
+    bc=bpy.data.materials['gmSTRATEGY'].node_tree.nodes['Principled BSDF'].inputs['Base Color'];te=max(wt('g2',1.8)+0.9,DUR-1.0)
+    bc.default_value=(0.85,0.82,0.75,1);bc.keyframe_insert('default_value',frame=F(te));bc.default_value=(0.9,0.22,0.03,1);bc.keyframe_insert('default_value',frame=F(te+0.25))
+    camera()
 elif SHOT=='S06':
-    p=empty((0,0.5,0.1));cube((0,0,0),(1.7,0.75,0.1),CRM,0.08,parent=p);cube((-1.38,0.48,0.11),(0.18,0.18,0.03),OR,0.05,parent=p)
-    text('Godot',(0,0.05,0.12),0.85,DK,p);drop(p,0.1,0.1,h=5)
-    c1=empty((-0.9,-1.05,0.08));cube((0,0,0),(0.62,0.26,0.07),OR,0.08,parent=c1);text('FREE',(0,0,0.08),0.28,WH,c1);pop(c1,wt('free',2.6))
-    c2=empty((0.75,-1.05,0.08));cube((0,0,0),(1.0,0.26,0.07),DK,0.08,parent=c2);text('OPEN SOURCE',(0,0,0.08),0.24,WH,c2);pop(c2,wt('open',3.4))
-    camera((0.2,-10.4,9.2),(0,-9.0,8.0),(0,-0.1,-1.3))
+    p=card(0,CZ+0.55);cube((0,0,0),(1.65,0.75,0.11),CRM,0.1,parent=p);cube((-1.33,0.48,0.12),(0.18,0.18,0.03),OR,0.05,parent=p)
+    text('Godot',(0,0.0,0.13),0.85,DK,p);fly(p,0.1)
+    c1=card(-0.95,CZ-0.75);cube((0,0,0),(0.62,0.26,0.08),OR,0.1,parent=c1);text('FREE',(0,0,0.09),0.28,WH,c1);pop(c1,wt('free',2.6))
+    c2=card(0.72,CZ-0.75);cube((0,0,0),(0.98,0.26,0.08),DK,0.1,parent=c2);text('OPEN SOURCE',(0,0,0.09),0.23,WH,c2);pop(c2,wt('open',3.4))
+    camera()
 elif SHOT=='S07':
-    k=empty((0,1.55,0.12));cube((0,0,0),(1.2,0.32,0.11),DK,0.1,parent=k);text('VS Code',(0,0,0.12),0.34,WH,k);drop(k,0.05,0.12,h=5)
+    k=card(-0.35,CZ+1.55);cube((0,0,0),(1.15,0.32,0.11),DK,0.12,parent=k);text('VS Code',(0,0,0.12),0.34,WH,k);fly(k,0.05)
     lines=['extends Node2D','func spawn_ants(n):','  for i in n: add_ant()','func attack(enemy):']
-    for i,s in enumerate(lines):
-        c=empty((0,0.75-i*0.62,0.07));cube((0,0,0),(1.55,0.25,0.06),CRM,0.05,parent=c);cube((-1.4,0,0.02),(0.07,0.2,0.06),OR,0.03,parent=c)
-        text(s,(-1.2,0,0.07),0.2,DK,c,'LEFT');drop(c,0.45+i*0.22,0.07,h=5)
-        key(c,0.45+i*0.22,rotation_euler=(0,0,math.radians(-20)));key(c,0.8+i*0.22,rotation_euler=(0,0,0))
-    ai=empty((1.0,1.6,0.6));bpy.ops.mesh.primitive_uv_sphere_add(radius=0.38);s=bpy.context.object;s.parent=ai;s.data.materials.append(mat('aig',(1,0.35,0.05),0.3,4));bpy.ops.object.shade_smooth()
-    text('AI',(0,-0.0,0.36),0.32,WH,ai);pop(ai,wt('ai',2.3),1.0,0.45)
-    camera((-0.4,-10.2,9.4),(0.3,-9.2,8.4),(0,0,-1.0))
+    for i,s_ in enumerate(lines):
+        c=card(0,CZ+0.7-i*0.62);cube((0,0,0),(1.6,0.25,0.07),CRM,0.06,parent=c);cube((-1.45,0,0.03),(0.07,0.2,0.06),OR,0.03,parent=c)
+        text(s_,(-1.25,0,0.08),0.2,DK,c,'LEFT');fly(c,0.4+i*0.2,0.4)
+    ai=empty((1.25,-0.3,CZ+1.55));bpy.ops.mesh.primitive_uv_sphere_add(radius=0.4);sph=bpy.context.object;sph.parent=ai;sph.data.materials.append(mat('aig',(1,0.35,0.05),0.3,4));bpy.ops.object.shade_smooth()
+    t_=text('AI',(0,-0.42,0),0.34,WH,ai);t_.rotation_euler=(math.radians(90),0,0);pop(ai,wt('ai',2.3),1.0,0.45)
+    camera()
 elif SHOT=='S08':
-    names=['PROMPT','CODE','TEST'];ts=[wt('w0',0.3),wt('w1',1.6),wt('w2',3.0)];keys=[]
-    pos=[(-1.15,0.75),(1.15,0.75),(0,-1.1)]
-    for i,(n,(x,y)) in enumerate(zip(names,pos)):
-        base=cube((x,y,0.16),(0.95,0.48,0.16),DK,0.1);m=mat('k'+n,(0.12,0.12,0.14),0.32);top=cube((x,y,0.48),(0.85,0.4,0.15),m,0.14,8)
-        t=text(n,(x,y,0.64),0.27,WH);keys.append((top,t,m))
-        b=m.node_tree.nodes['Principled BSDF'].inputs['Base Color']
+    names=['PROMPT','CODE','TEST'];ts=[wt('w0',0.3),wt('w1',1.6),wt('w2',3.0)];pos=[(-0.95,CZ+0.85),(0.95,CZ+0.85),(0,CZ-0.75)]
+    for i,(n,(x,z)) in enumerate(zip(names,pos)):
+        p=card(x,z);m=mat('k'+n,(0.12,0.12,0.14),0.32);cube((0,0,0),(0.82,0.42,0.14),m,0.16,8,parent=p);text(n,(0,0,0.15),0.26,WH,p);pop(p,0.1+i*0.15)
+        b_=m.node_tree.nodes['Principled BSDF'].inputs['Base Color']
         for rep in range(2):
             t0=ts[i]+rep*(ts[2]-ts[0]+1.2)
             if t0>DUR-0.3:continue
-            b.default_value=(0.12,0.12,0.14,1);b.keyframe_insert('default_value',frame=F(max(0,t0-0.05)))
-            b.default_value=(0.9,0.22,0.03,1);b.keyframe_insert('default_value',frame=F(t0+0.05))
-            b.default_value=(0.9,0.22,0.03,1);b.keyframe_insert('default_value',frame=F(t0+0.9))
-            b.default_value=(0.12,0.12,0.14,1);b.keyframe_insert('default_value',frame=F(t0+1.2))
-            for o,z in ((top,0.48),(t,0.64)):key(o,max(0,t0-0.02),location=(x,y,z));key(o,t0+0.08,location=(x,y,z-0.14));key(o,t0+0.25,location=(x,y,z))
-    for (a,b_) in [(0,1),(1,2),(2,0)]:
-        pa=mathutils.Vector((*pos[a],0.3));pb=mathutils.Vector((*pos[b_],0.3));d=pb-pa;mid=pa+d*0.5;dn=d.normalized()
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.05,depth=d.length-1.9,location=mid);c=bpy.context.object;c.data.materials.append(OR)
-        c.rotation_euler=dn.to_track_quat('Z','Y').to_euler()
-        bpy.ops.mesh.primitive_cone_add(radius1=0.14,depth=0.28,location=mid+dn*((d.length-1.9)/2+0.12));cn=bpy.context.object;cn.data.materials.append(OR);cn.rotation_euler=dn.to_track_quat('Z','Y').to_euler()
-    camera((0.3,-9.6,9.4),(-0.2,-8.6,8.4),(0,0,-1.0))
+            for tt,c in [(t0-0.05,(0.12,0.12,0.14,1)),(t0+0.05,(0.9,0.22,0.03,1)),(t0+0.9,(0.9,0.22,0.03,1)),(t0+1.2,(0.12,0.12,0.14,1))]:
+                b_.default_value=c;b_.keyframe_insert('default_value',frame=F(max(0,tt)))
+            key(p,max(0,t0-0.02),scale=(1,1,1));key(p,t0+0.1,scale=(1.12,1.12,1.12));key(p,t0+0.3,scale=(1,1,1))
+    for (a_,b2) in [(0,1),(1,2),(2,0)]:
+        pa_=mathutils.Vector((pos[a_][0],0,pos[a_][1]));pb=mathutils.Vector((pos[b2][0],0,pos[b2][1]));d=pb-pa_;dn=d.normalized();L_=d.length-1.75;mid=pa_+d*0.5
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.05,depth=L_,location=mid);c=bpy.context.object;c.data.materials.append(OR);c.rotation_euler=dn.to_track_quat('Z','Y').to_euler()
+        bpy.ops.mesh.primitive_cone_add(radius1=0.14,depth=0.28,location=mid+dn*(L_/2+0.1));cn=bpy.context.object;cn.data.materials.append(OR);cn.rotation_euler=dn.to_track_quat('Z','Y').to_euler()
+    camera()
+elif SHOT=='S09':
+    t1,t2,t3=wt('m',0.9),wt('q',1.9),wt('win',3.0)
+    for i in range(4):
+        b_=asset(pa('Cube_Grass_Single'),0.8);b_.location=(-1.2+i*0.8,0,CZ-1.0+i*0.38);b_.rotation_euler=(0,0,math.radians(-20));pop(b_,t1-0.4+i*0.12,1,0.35)
+    for i,n in enumerate(['Coin','Gem_Green','Coin']):
+        c=asset(pa(n),0.45);c.location=(-1.2+i*0.8,0,CZ-0.3+i*0.38);pop(c,t2+i*0.12,1,0.35);key(c,t2,rotation_euler=(0,0,0));key(c,DUR,rotation_euler=(0,0,math.radians(400)))
+    f=asset(pa('Goal_Flag'),1.1);f.location=(1.2,0,CZ+0.9);f.rotation_euler=(0,0,math.radians(-20));pop(f,t3,1,0.4)
+    camera((0.6,-10.4,0.9),(-0.2,-9.4,0.5),(0,0,-0.2))
 elif SHOT=='S10':
-    ph=empty((0,0,1.6));ph.rotation_euler=(math.radians(-10),0,0)
-    cube((0,0,0),(0.95,0.06,1.85),DK,0.18,8,parent=ph);cube((0,-0.065,0),(0.84,0.01,1.72),mat('scr',(0.11,0.11,0.13),0.25),0.12,parent=ph)
-    text('Ant War',(0,-0.09,0.75),0.28,WH,ph).rotation_euler=(math.radians(90),0,0)
+    ph=empty((0,0,CZ));cube((0,0,0),(0.95,0.06,1.85),DK,0.18,8,parent=ph);cube((0,-0.065,0),(0.84,0.01,1.72),mat('scr',(0.07,0.07,0.09),0.25),0.12,parent=ph)
+    tx=text('Ant War',(0,-0.09,0.75),0.28,WH,ph);tx.rotation_euler=(math.radians(90),0,0)
     btn=empty((0,-0.12,-0.1));btn.parent=ph;cube((0,0,0),(0.6,0.06,0.2),OR,0.08,parent=btn);tt=text('INSTALL',(0,-0.07,0),0.2,WH,btn);tt.rotation_euler=(math.radians(90),0,0)
     tb=wt('up',1.0);pop(btn,0.35);key(btn,tb,location=(0,-0.12,-0.1));key(btn,tb+0.1,location=(0,-0.05,-0.1));key(btn,tb+0.25,location=(0,-0.12,-0.1))
     cube((0,-0.075,-0.55),(0.6,0.01,0.04),mat('trk',(0.25,0.25,0.27)),0.02,parent=ph)
     bar=empty((-0.6,-0.085,-0.55));bar.parent=ph;cube((0.6,0,0),(0.6,0.012,0.045),GRN,0.02,parent=bar)
-    key(bar,tb+0.2,scale=(0.001,1,1));key(bar,min(DUR-0.2,tb+1.6),scale=(1,1,1))
-    key(ph,0,location=(0,0.4,1.6));key(ph,DUR,location=(0,0.4,1.7))
-    camera((0.8,-9.6,3.4),(0.2,-8.4,3.1),(0,0,1.5))
+    key(bar,tb+0.2,scale=(0.001,1,1));key(bar,min(DUR-0.2,tb+1.6),scale=(1,1,1));fly(ph,0.0,0.5)
+    idle(ph,0.5,0,16,6)
+    camera()
 elif SHOT=='S11':
-    r,new=imp(A+'/models/lightbulb_01/lightbulb_01.gltf')
-    bpy.context.view_layer.update();ms=[o for o in new if o.type=='MESH']
-    pts=[o.matrix_world@mathutils.Vector(c) for o in ms for c in o.bound_box];hgt=max(p.z for p in pts)-min(p.z for p in pts)
-    s=2.6/hgt;r.scale=(s,s,s);r.location=(0,0,-min(p.z for p in pts)*s)
-    bpy.ops.object.light_add(type='POINT',location=(0,0,1.75));pl=bpy.context.object;pl.data.color=(1,0.62,0.25);pl.data.shadow_soft_size=0.3
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.22,location=(0,0,1.75));g=bpy.context.object;gm=mat('glow',(1,0.55,0.15),0.4,0);g.data.materials.append(gm)
+    r=asset(A+'/models/lightbulb_01/lightbulb_01.gltf',2.9);r.location=(0,0,CZ)
+    bpy.ops.object.light_add(type='POINT',location=(0,-0.9,CZ+0.45));pl=bpy.context.object;pl.data.color=(1,0.62,0.25);pl.data.shadow_soft_size=0.3
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.24,location=(0,0,CZ+0.45));g=bpy.context.object;gm=mat('glow',(1,0.55,0.15),0.4,0);g.data.materials.append(gm)
     es=gm.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'];ton=wt('idea',2.6)
-    pl.data.energy=0;pl.data.keyframe_insert('energy',frame=F(max(0,ton-0.1)));pl.data.energy=600;pl.data.keyframe_insert('energy',frame=F(ton+0.25))
-    es.default_value=0;es.keyframe_insert('default_value',frame=F(max(0,ton-0.1)));es.default_value=30;es.keyframe_insert('default_value',frame=F(ton+0.25))
-    camera((2.4,-8.0,3.0),(-1.4,-7.8,2.6),(0,0,1.5))
+    pl.data.energy=0;pl.data.keyframe_insert('energy',frame=F(max(0,ton-0.1)));pl.data.energy=2500;pl.data.keyframe_insert('energy',frame=F(ton+0.25))
+    es.default_value=0;es.keyframe_insert('default_value',frame=F(max(0,ton-0.1)));es.default_value=120;es.keyframe_insert('default_value',frame=F(ton+0.25))
+    for o_ in r.children_recursive:
+        for ms_ in getattr(o_.data,'materials',[]) or []:
+            if ms_ and ms_.use_nodes and 'glass' in ms_.name.lower():ms_.blend_method='BLEND'
+    key(r,0,rotation_euler=(0,0,math.radians(-30)));key(r,DUR,rotation_euler=(0,0,math.radians(30)))
+    camera()
 elif SHOT=='S12':
-    b=empty((-0.3,0.2,1.3));b.rotation_euler=(math.radians(-8),0,0)
-    cube((0,0,0),(1.25,0.12,0.75),OR,0.3,8,parent=b)
-    bpy.ops.mesh.primitive_cone_add(radius1=0.32,depth=0.55,location=(-0.7,0,-0.85));c=bpy.context.object;c.parent=b;c.rotation_euler=(math.radians(180),0,math.radians(0));c.data.materials.append(OR)
+    b=card(-0.35,CZ+0.45)
+    cube((0,0,0),(1.25,0.75,0.12),OR,0.3,8,parent=b)
+    bpy.ops.mesh.primitive_cone_add(radius1=0.3,depth=0.55,location=(-0.7,-0.85,0));c=bpy.context.object;c.parent=b;c.rotation_euler=(math.radians(90),0,0);c.data.materials.append(OR)
     pop(b,0.15,1,0.45)
     for i in range(3):
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.17,location=(-0.55+i*0.55,-0.14,0));d=bpy.context.object;d.parent=b;d.data.materials.append(WH);bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=0.17,location=(-0.55+i*0.55,0,0.14));d=bpy.context.object;d.parent=b;d.data.materials.append(WH);bpy.ops.object.shade_smooth()
         t=0.7+i*0.18
         while t<DUR-0.3:
-            key(d,t,location=(-0.55+i*0.55,-0.14,0));key(d,t+0.18,location=(-0.55+i*0.55,-0.14,0.22));key(d,t+0.36,location=(-0.55+i*0.55,-0.14,0));t+=1.1
-    r,new=imp(A+'/models/lightbulb_01/lightbulb_01.gltf');bpy.context.view_layer.update();ms=[o for o in new if o.type=='MESH']
-    pts=[o.matrix_world@mathutils.Vector(c) for o in ms for c in o.bound_box];hgt=max(p.z for p in pts)-min(p.z for p in pts);s=1.5/hgt
-    holder=empty((1.45,0.7,0));r.parent=holder;r.scale=(s,s,s);r.location=(0,0,-min(p.z for p in pts)*s)
-    bpy.ops.object.light_add(type='POINT',location=(0,0,1.0));pl=bpy.context.object;pl.parent=holder;pl.data.color=(1,0.62,0.25);pl.data.energy=300
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.13,location=(0,0,1.0));g=bpy.context.object;g.parent=holder;g.data.materials.append(mat('glow',(1,0.55,0.15),0.4,30))
-    pop(holder,wt('idea',1.5),1,0.45)
-    camera((0.5,-9.8,4.0),(0.1,-8.6,3.6),(0.3,0,1.3))
+            key(d,t,location=(-0.55+i*0.55,0,0.14));key(d,t+0.18,location=(-0.55+i*0.55,0.22,0.14));key(d,t+0.36,location=(-0.55+i*0.55,0,0.14));t+=1.1
+    hb=empty((1.25,0,CZ-1.15));r=asset(A+'/models/lightbulb_01/lightbulb_01.gltf',1.4);r.parent=hb;r.location=(0,0,0)
+    bpy.ops.object.light_add(type='POINT',location=(0,-0.15,0.22));pl=bpy.context.object;pl.parent=hb;pl.data.color=(1,0.62,0.25);pl.data.energy=300
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.12,location=(0,0,0.22));g=bpy.context.object;g.parent=hb;g.data.materials.append(mat('glow',(1,0.55,0.15),0.4,30))
+    pop(hb,wt('idea',1.5),1,0.45)
+    camera()
+for i,c in enumerate(CARDS):
+    if c.parent is None and not c.get('noidle'):idle(c,c.get('t_in',0.2),i)
 sc.render.image_settings.file_format='JPEG';sc.render.image_settings.quality=90;sc.render.filepath=OUT.rstrip('/')+'/'
 FR=E.get('FR')
 if FR:

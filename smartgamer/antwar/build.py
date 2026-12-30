@@ -10,9 +10,9 @@ for i in IDS:
 T=round(t-GAP+TAIL,3)
 def W(li,k):return L[li]['w'][k][1]
 # segment kinds per line
-VIS={'L01':('3d','S01'),'L02':('ft',[('a',0.0)]),'L03':('3d','S03'),'L04':('ft',[('b',29.0)]),'L05':('ft',[('a',2.5),('b',65.0)]),
- 'L06':('3d','S06'),'L07':('3d','S07'),'L08':('3d','S08'),'L09':('ft',[('b',52.1),('a',13.3),('b',49.9)]),'L10':('3d','S10'),
- 'L11':('3d','S11'),'L12':('3d','S12'),'L13':('ft',[('b',37.0)])}
+VIS={'N01':('3d','S01'),'N02':('3d','S02'),'N03':('3d','S03'),'N04':('3d','S04'),'N05':('3d','S06'),'N06':('3d','S07'),'N07':('3d','S08'),
+ 'N08':('3d','S09'),'N09':('3d','S10'),'N10':('ft',[('a',0.0)]),'N11':('ft',[('b',29.0)]),'N12':('ft',[('a',2.5),('b',65.0)]),
+ 'N13':('ft',[('b',52.1),('a',13.3),('b',49.9)]),'N14':('3d','S11'),'N15':('3d','S12'),'N16':('ft',[('b',37.0)])}
 SEG=[]
 for k,l in enumerate(L):
     a=0 if k==0 else l['t']-0.15;b=T if k==len(L)-1 else L[k+1]['t']-0.15
@@ -21,8 +21,8 @@ for k,l in enumerate(L):
     else:
         # split points: L05 at word 'وفيها'..: second clip from word index of 'الواي'; L09 at 'مهمة','وشاشة'
         cuts=[a]
-        if l['id']=='L05':cuts.append(next(x[1] for x in l['w'] if 'الواي' in x[0])-0.1)
-        if l['id']=='L09':cuts+= [next(x[1] for x in l['w'] if x[0].startswith('مهمة'))-0.1, next(x[1] for x in l['w'] if 'وشاشة' in x[0])-0.1]
+        if l['id']=='N12':cuts.append(next(x[1] for x in l['w'] if 'الواي' in x[0])-0.1)
+        if l['id']=='N13':cuts+= [next(x[1] for x in l['w'] if 'ومهمات' in x[0])-0.1, next(x[1] for x in l['w'] if 'وشاشة' in x[0])-0.1]
         cuts.append(b)
         for j,(src,ss) in enumerate(v):SEG.append({'a':round(cuts[j],3),'b':round(cuts[j+1],3),'k':'ft','src':src,'ss':ss,'line':l['id']})
 json.dump({'T':T,'L':L,'SEG':SEG},open('tl.json','w'),ensure_ascii=False,indent=1)

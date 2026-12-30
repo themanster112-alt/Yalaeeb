@@ -29,7 +29,7 @@ for i,s in enumerate(tl['SEG']):
 open(f'{D}/parts.txt','w').write(''.join(f"file '{os.path.basename(p)}'\n" for p in parts))
 run(['-f','concat','-safe','0','-i',f'{D}/parts.txt','-c','copy',f'{D}/video.mp4'])
 # end card overlay (Follow + link in bio) during last line
-end=[l for l in tl['L'] if l['id']=='L13'][0]
+end=[l for l in tl['L'] if l['id']=='N16'][0]
 subprocess.run(['node','-e',f"""const {{chromium}}=require('playwright');(async()=>{{const b=await chromium.launch();const p=await b.newPage({{viewport:{{width:{W},height:{H}}}}});
 await p.setContent(`<html><body style="margin:0;background:transparent"><div style="position:absolute;top:{int(1430*k)}px;width:100%;text-align:center;font-family:'Noto Sans','Noto Kufi Arabic';font-weight:700">
 <span style="display:inline-block;background:#E8571B;color:#fff;font-size:{int(70*k)}px;padding:{int(14*k)}px {int(46*k)}px;border-radius:{int(60*k)}px">Follow +</span><br>

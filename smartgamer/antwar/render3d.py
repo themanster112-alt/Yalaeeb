@@ -3,7 +3,7 @@ import json,os,subprocess,sys
 mode=sys.argv[1];only=sys.argv[2].split(',') if len(sys.argv)>2 and sys.argv[2]!='all' else None;chk=len(sys.argv)>3
 Q={'draft':dict(W=540,H=960,FPS=15,SAMPLES=8),'final':dict(W=1080,H=1920,FPS=30,SAMPLES=24)}[mode]
 tl=json.load(open('tl.json'));L={l['id']:l for l in tl['L']}
-CUE={'S06':{'free':'مجاني','open':'ومفتوح'},'S07':{'ai':'بمساعدة'},'S08':{'w0':'بوصفله','w1':'بيكتب','w2':'بجرّب'},'S10':{'up':'رفعتها'},'S11':{'idea':'الفكرة'},'S12':{'idea':'فكرة'}}
+CUE={'S04':{'g0':'استراتيجية','g1':'أكشن','g2':'مغامرة'},'S06':{'free':'مجاني','open':'ومفتوح'},'S07':{'ai':'بمساعدة'},'S08':{'w0':'بتوصفله','w1':'بيكتب','w2':'بتجرّب'},'S09':{'m':'مراحل','q':'مهمات','win':'فوز'},'S10':{'up':'بترفعها'},'S11':{'idea':'الفكرة'},'S12':{'idea':'فكرة'}}
 for s in tl['SEG']:
     if s['k']!='3d' or (only and s['shot'] not in only):continue
     wt={}
