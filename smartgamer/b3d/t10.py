@@ -58,10 +58,10 @@ bpy.ops.object.light_add(type='AREA',location=(4,2,3));L2=bpy.context.object;L2.
 bpy.ops.object.empty_add(location=(0,0,0.7));tg=bpy.context.object
 bpy.ops.object.camera_add();c=bpy.context.object;sc.camera=c;c.data.lens=50
 tr=c.constraints.new('TRACK_TO');tr.target=tg;tr.track_axis='TRACK_NEGATIVE_Z';tr.up_axis='UP_Y'
-key(c,1,location=(0.8,-8.5,6.5));key(c,100,location=(0,-5.6,4.4))
+key(c,1,location=(0.8,-10.5,7.8));key(c,100,location=(0,-7.8,5.8))
 key(tg,1,location=(0,0,0.7));key(tg,100,location=(0,0,0.7))
-key(c,101,location=(-2.5,-6.5,6.5));key(c,200,location=(1.2,-6.0,5.5));key(tg,101,location=(0,-0.4,0.1));key(tg,200,location=(0,-0.4,0.1))
-key(c,201,location=(0,-7.5,3.2));key(tg,201,location=(0,0,1.0));key(c,300,location=(0,-5.8,2.8));key(tg,300,location=(0,0,1.0))
+key(c,101,location=(-2.2,-9.2,8.6));key(c,200,location=(1.2,-8.6,7.6));key(tg,101,location=(0,-0.4,0.1));key(tg,200,location=(0,-0.4,0.1))
+key(c,201,location=(0,-9.8,4.2));key(tg,201,location=(0,0,1.0));key(c,300,location=(0,-8.2,3.7));key(tg,300,location=(0,0,1.0))
 for o in [c,tg]:
     for fc in o.animation_data.action.fcurves:
         kp=fc.keyframe_points
