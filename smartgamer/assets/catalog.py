@@ -1,7 +1,15 @@
 """Render a thumbnail of every model in lib/ in the channel's dark studio style -> thumbs/<name>.jpg"""
 import bpy,os,glob,math,mathutils
 R=os.path.dirname(os.path.abspath(__file__))
-files=sorted(glob.glob(R+'/lib/models/*/*.gltf'))+sorted(glob.glob(R+'/lib/quaternius/**/glTF/*.gltf',recursive=True))+sorted(glob.glob(R+'/lib/quaternius/cars/Blends/*.blend'))+sorted(glob.glob(R+'/lib/quaternius/animatedrobot/Blend/*.blend'))
+def qfiles():
+    out=[]
+    for pack in sorted(os.listdir(R+'/lib/quaternius')):
+        P=R+'/lib/quaternius/'+pack
+        for pat in ['**/*.gltf','**/*.glb','**/*.blend','**/*.fbx']:
+            fs=[f for f in glob.glob(P+'/'+pat,recursive=True) if 'preview' not in f.lower()]
+            if fs:out+=[(pack,f) for f in sorted(fs)];break
+    return out
+files=[('polyhaven',f) for f in sorted(glob.glob(R+'/lib/models/*/*.gltf'))]+qfiles()
 os.makedirs(R+'/thumbs',exist_ok=True)
 def setup():
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene
@@ -15,8 +23,8 @@ def setup():
     out=nt.nodes['World Output'];nt.links.new(bg.outputs[0],mix.inputs[1]);nt.links.new(dk.outputs[0],mix.inputs[2]);nt.links.new(lp.outputs['Is Camera Ray'],mix.inputs[0]);nt.links.new(mix.outputs[0],out.inputs[0])
     bpy.ops.object.light_add(type='AREA',location=(3,2,2.5));L=bpy.context.object;L.data.energy=250;L.data.color=(1,0.5,0.2);L.data.size=2;L.rotation_euler=(math.radians(60),0,math.radians(125))
     return sc
-for f in files:
-    name=os.path.splitext(os.path.basename(f))[0];dst=f'{R}/thumbs/{name}.jpg'
+for pack,f in files:
+    name=os.path.splitext(os.path.basename(f))[0];os.makedirs(f'{R}/thumbs/{pack}',exist_ok=True);dst=f'{R}/thumbs/{pack}/{name}.jpg'
     if os.path.exists(dst):continue
     sc=setup()
     try:
@@ -24,6 +32,7 @@ for f in files:
             with bpy.data.libraries.load(f) as (src,dst_):dst_.objects=[n for n in src.objects]
             for o in dst_.objects:
                 if o and o.type in('MESH','ARMATURE','EMPTY'):sc.collection.objects.link(o)
+        elif f.endswith('.fbx'):bpy.ops.import_scene.fbx(filepath=f)
         else:bpy.ops.import_scene.gltf(filepath=f)
     except Exception as e:print('FAIL',name,e);continue
     ms=[o for o in sc.objects if o.type=='MESH'];bpy.context.view_layer.update()
