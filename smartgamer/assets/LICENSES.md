@@ -36,3 +36,6 @@ Licence: https://quaternius.com/license.html (CC0 1.0). Free for personal and co
 | animatedrobot | Robot (rigged, animated) | https://quaternius.com/packs/animatedrobot.html |
 | cars | Cop, Taxi, SUV, NormalCar1/2, SportsCar1/2 | https://quaternius.com/packs/cars.html |
 | cubeworldkit | Blocks, animals, characters, enemies (voxel style) | https://quaternius.com/packs/cubeworldkit.html |
+| ultimateplatformer | Platformer kit: blocks, coins, gems, hazards, numbers, characters, enemies | https://quaternius.com/packs/ultimateplatformer.html |
+| toonshootergamekit | Toon shooter kit: characters, guns, environment props | https://quaternius.com/packs/toonshootergamekit.html |
+| ultimatespacekit | Space kit: astronauts, spaceships, planets, sci-fi props | https://quaternius.com/packs/ultimatespacekit.html |
