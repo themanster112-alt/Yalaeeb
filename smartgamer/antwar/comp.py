@@ -2,7 +2,8 @@
 import json,subprocess,sys,os
 from PIL import Image,ImageDraw,ImageFilter
 mode=sys.argv[1];W,H,FPS={'draft':(540,960,15),'final':(1080,1920,30)}[mode];k=W/1080
-tl=json.load(open('tl.json'));D=f'cmp/{mode}';os.makedirs(D,exist_ok=True)
+SRC=os.environ.get('SRC','fr3d');NAME=os.environ.get('NAME','antwar')
+tl=json.load(open('tl.json'));D=f'cmp/{SRC}_{mode}';os.makedirs(D,exist_ok=True)
 # studio background like the 3D renders
 bg=Image.new('RGB',(W,H));px=bg.load()
 for y in range(H):
@@ -20,7 +21,7 @@ parts=[]
 for i,s in enumerate(tl['SEG']):
     d=round(s['b']-s['a'],3);o=f'{D}/p{i:02d}.mp4';parts.append(o)
     if s['k']=='3d':
-        run(['-framerate',str(FPS),'-i',f"fr3d/{mode}/{s['shot']}/%04d.jpg",'-vf',f'scale={W}:{H},tpad=stop_mode=clone:stop_duration=1,fps={FPS}','-t',str(d),'-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',o])
+        run(['-framerate',str(FPS),'-i',f"{SRC}/{mode}/{s['shot']}/%04d.jpg",'-vf',f'scale={W}:{H},tpad=stop_mode=clone:stop_duration=1,fps={FPS}','-t',str(d),'-an','-c:v','libx264','-crf','18','-pix_fmt','yuv420p',o])
     else:
         N=int(d*FPS)+1;z=f"scale={FW*2}:{FH*2},zoompan=z='1+0.06*on/{N}':d=1:s={FW}x{FH}:fps={FPS}:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
         run(['-loop','1','-i',f'{D}/bg.png','-ss',str(s['ss']),'-t',str(d),'-i',f"in/{s['src']}.mp4",'-loop','1','-i',f'{D}/mask.png','-loop','1','-i',f'{D}/frame.png',
@@ -38,5 +39,5 @@ await p.screenshot({{path:'{D}/end.png',omitBackground:true}});await b.close()}}
 cap=f'caps/{mode}/list.txt'
 run(['-i',f'{D}/video.mp4','-f','concat','-safe','0','-i',cap,'-loop','1','-i',f'{D}/end.png','-i','mix.wav',
      '-filter_complex',f"[1:v]fps={FPS},format=rgba[c];[0:v][c]overlay=0:0:shortest=0[v1];[2:v]format=rgba,fade=in:st={end['t']+0.3}:d=0.3:alpha=1[e];[v1][e]overlay=0:0:enable='gte(t,{end['t']+0.3})'[v]",
-     '-map','[v]','-map','3:a','-t',str(tl['T']),'-c:v','libx264','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',f'antwar_{mode}.mp4'])
-print('done',f'antwar_{mode}.mp4')
+     '-map','[v]','-map','3:a','-t',str(tl['T']),'-c:v','libx264','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',f'{NAME}_{mode}.mp4'])
+print('done',f'{NAME}_{mode}.mp4')
