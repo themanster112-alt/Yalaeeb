@@ -83,6 +83,11 @@ const coins=(t,t0,col=PG,n=26)=>{const cs=[...Array(n)].map((_,i)=>{const c=el('
  return t=>cs.forEach((c,i)=>{const s=t0+(i%9)*.09+Math.floor(i/9)*.25;const u=t-s;tf(c,{y:u>0?380+u*u*900+u*200:300,r:u*200*(i%2?1:-1),o:u>0&&u<1.4?1:0})})};
 
 const DL='#36C5F0',RV=PG;
+const SEC={H:['#22242b','#121317'],D:['#123049','#0a121a'],R:['#40300c','#15110a'],X:['#311c4d','#120b1c'],A:['#103a27','#0a140f'],S:['#45220d','#170c06'],E:['#22242b','#121317']};
+const PREV={D0:'H',R0:'D',X1:'R',A1:'X',S1:'A',E1:'S'};
+const grad=k=>`radial-gradient(ellipse 900px 1100px at 50% 58%,${SEC[k][0]} 0%,${SEC[k][1]} 72%)`;
+document.getElementById('bg').style.background=grad(SHOT[0]);
+let WIPE=null;if(PREV[SHOT]){const o=document.createElement('div');o.style.cssText='position:absolute;inset:0;background:'+grad(PREV[SHOT]);document.body.insertBefore(o,document.getElementById('dots'));WIPE=o}
 const ico=(n,s=150)=>`<img src="../icons/${n}.png" style="width:${s}px;height:${s}px;border-radius:${s*.22}px;box-shadow:0 12px 30px #0009;display:block">`;
 // ranking rows: rank 1 on top (y 640) to rank 5 bottom
 const rowY=r=>640+(r-1)*200;
@@ -149,6 +154,6 @@ scenes.E1=()=>{const tL=W('لعبة'),tK=W('اكتُبلي'),tC=W('بالتعل�
  return t=>{tf(q,enter(t,.05,40));ics.forEach((d,i)=>tf(d,add(popIn(t,tL+i*.05),{y:Math.sin(t*2+i)*6})));tf(inp,enter(t,tK-.1,120));tx.textContent=s.slice(0,Math.floor(clamp((t-tC)/.8)*s.length))}};
 
 const draw=scenes[SHOT]();
-window.seek=t=>{draw(t);const c=camAt(t);C.style.transform=`translate(${c[2]}px,${c[3]}px) scale(${c[1]})`;document.getElementById('dots').style.transform=`translate(${(t*6)%44}px,${(t*4)%44}px)`};
+window.seek=t=>{draw(t);if(WIPE){const p=prog(t,0,.5,eIO);WIPE.style.clipPath=`inset(0 0 0 ${p*100}%)`}const c=camAt(t);C.style.transform=`translate(${c[2]}px,${c[3]}px) scale(${c[1]})`;document.getElementById('dots').style.transform=`translate(${(t*6)%44}px,${(t*4)%44}px)`};
 window.seek(0);Promise.all([document.fonts.ready,...[...document.images].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r}))]).then(()=>window.ready=true);
 </script></body></html>
