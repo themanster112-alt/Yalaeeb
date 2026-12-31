@@ -350,4 +350,10 @@ smartgamer/top2026/*.wav
 smartgamer/top2026/*.mp4
 smartgamer/top2026/*.log
 smartgamer/top2026/fr/
-smartgamer/top2026/ep/{vo,fr,cmp,caps,chk,in}/
+smartgamer/top2026/ep/vo/
+smartgamer/top2026/ep/fr/
+smartgamer/top2026/ep/cmp/
+smartgamer/top2026/ep/caps/
+smartgamer/top2026/ep/chk/
+smartgamer/top2026/ep/in/
+smartgamer/top2026/ep/*.log
