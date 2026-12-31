@@ -43,10 +43,6 @@
 - **حظر الهند:** 02/09/2020، وبعدها BGMI من Krafton. [TechCrunch](https://techcrunch.com/2022/07/29/google-bgmi-pubg-india-play-store)
 - **كود بالصين:** الإعلان آب 2018، والإطلاق 25/12/2020. [Activision](https://blog.activision.com/call-of-duty/archives/activision-and-tencent-bringing-new-call-of-duty-game-to-china) و[Charlie Intel](https://www.charlieintel.com/call-of-duty-mobile/call-of-duty-mobile-launches-in-china-75025/)
 
-## لازم نتأكد منه قبل التسجيل
-- **R5 «كود ما إلها نسخة خفيفة رسمية لهلّق»:** ما لقيت مصدر بيأكد إنه في نسخة خفيفة. قبل التسجيل بنعمل بحث أخير، وإذا لقينا إشي بنغيّر الجملة.
-- **R4:** البطولتين من سنتين مختلفتين (2025 و2024)، لأنه أرقام بطولة كود 2025 ما لقيتها. إذا لقيناها، بنوحّد السنة.
-
 ## أرقام ما استخدمناها
 - **أرباح أحدث** (ببجي فوق 15 مليار، وكود فوق 3 مليار): مواقع غير رسمية وطرق حساب مختلفة.
 - **عدد التحميلات الكلي:** متضارب كتير.
