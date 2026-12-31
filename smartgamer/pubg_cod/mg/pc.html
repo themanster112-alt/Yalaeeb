@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#121317}
+body{font-family:'Noto Sans','Noto Kufi Arabic',sans-serif;color:#f2f2f2}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse 900px 1100px at 50% 58%,#22242b 0%,#121317 70%)}
+#dots{position:absolute;inset:-60px;background-image:radial-gradient(#ffffff14 2px,transparent 2.5px);background-size:44px 44px}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 55%,#000a 100%);pointer-events:none}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 1080px}
+.el{position:absolute}
+.card{background:#1f2127;border:2px solid #34363e;border-radius:34px;box-shadow:0 30px 60px #0008}
+.chip{font-weight:800;letter-spacing:.18em;font-size:40px;color:#9a9ca6;text-align:center}
+.pill{height:150px;width:700px;display:flex;align-items:center;gap:36px;padding:0 50px;font-size:56px;font-weight:800;letter-spacing:.06em}
+.sq{width:56px;height:56px;border-radius:14px;background:#E8571B;flex:none}
+.mono{font-family:'Noto Sans Mono','DejaVu Sans Mono',monospace}
+.big{font-weight:900;color:#E8571B;text-align:center}
+svg{overflow:visible}
+</style></head><body>
+<div id="bg"></div><div id="dots"></div><div id="cam"></div><div id="vig"></div>
+<script>
+// Every element enters on the word that names it. Pure function of t.
+const P=new URLSearchParams(location.search);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const bez=(x1,y1,x2,y2)=>x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=.5;for(let i=0;i<40;i++){t=(lo+hi)/2;const cx=3*x1*t*(1-t)**2+3*x2*t*t*(1-t)+t**3;cx<x?lo=t:hi=t}return 3*y1*t*(1-t)**2+3*y2*t*t*(1-t)+t**3};
+const eOut=bez(.16,1,.3,1),eIn=bez(.6,0,.9,.35),eIO=bez(.65,0,.35,1);
+const prog=(t,a,b,e=eOut)=>e(clamp((t-a)/(b-a)));
+const spring=(t,t0,w=14,z=.62)=>{const x=t-t0;if(x<=0)return 0;const wd=w*Math.sqrt(1-z*z);return 1-Math.exp(-z*w*x)*(Math.cos(wd*x)+z*w/wd*Math.sin(wd*x))};
+const mix=(a,b,p)=>a+(b-a)*p;
+const C=document.getElementById('cam');
+const el=(html,cls,x,y,w,h)=>{const d=document.createElement('div');d.className='el '+(cls||'');d.innerHTML=html||'';Object.assign(d.style,{left:x+'px',top:y+'px'});if(w)d.style.width=w+'px';if(h)d.style.height=h+'px';C.appendChild(d);return d};
+const tf=(d,{x=0,y=0,s=1,r=0,o=1,ry=0})=>{d.style.transform=`perspective(1600px) translate(${x}px,${y}px) rotate(${r}deg) rotateY(${ry}deg) scale(${s})`;d.style.opacity=o};
+const enter=(t,t0,dy=140)=>{const p=spring(t,t0,13,.68);return{y:(1-p)*dy,o:clamp((t-t0)/.15),s:mix(.9,1,p)}};
+const popIn=(t,t0)=>({s:spring(t,t0,12,.5),o:clamp((t-t0)/.1)});
+const leave=(t,t0,dy=-160)=>{const p=prog(t,t0,t0+.35,eIn);return{y:p*dy,o:1-p,s:mix(1,.92,p)}};
+const sway=(t,ph=0,a=4)=>({r:Math.sin(t*1.7+ph)*a*.35,ry:Math.sin(t*1.25+ph)*a});
+const add=(...ts)=>ts.reduce((a,b)=>({x:(a.x||0)+(b.x||0),y:(a.y||0)+(b.y||0),s:(a.s??1)*(b.s??1),r:(a.r||0)+(b.r||0),ry:(a.ry||0)+(b.ry||0),o:(a.o??1)*(b.o??1)}),{});
+// words of this scene's line, times relative to scene start
+const DUR=+P.get('dur')||4,WORDS=JSON.parse(P.get('words')||'[]');
+const W=(s,d=0)=>{const w=WORDS.find(w=>w[0].includes(s));return w?w[1]:d};
+// SVG strokes that draw on
+const SV=(inner,w=1080,h=1920)=>el(`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${inner}</svg>`,'',0,0);
+const prepStroke=p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p._L=L;return p};
+const drawP=(p,t,t0,d=.5)=>{p.style.strokeDashoffset=p._L*(1-prog(t,t0,t0+d,eIO))};
+const ring=(cx,cy,r,w=10,col='#E8571B')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>`;
+// camera: keys [t,zoom,dx,dy], eased, zoom in log space
+let CAM=[[0,1,0,0],[DUR,1.05,0,0]];
+const camAt=t=>{let k=CAM;if(t<=k[0][0])return k[0];for(let i=0;i<k.length-1;i++){if(t<=k[i+1][0]){const p=eIO((t-k[i][0])/(k[i+1][0]-k[i][0]));return[t,Math.exp(mix(Math.log(k[i][1]),Math.log(k[i+1][1]),p)),mix(k[i][2],k[i+1][2],p),mix(k[i][3],k[i+1][3],p)]}}return k[k.length-1]};
+// big step number that pops at centre then flies up to the header
+const stepNum=(n,label,tPop,tUp)=>{const big=el(n,'big',0,880,1080);big.style.fontSize='300px';big.style.lineHeight=1;const lab=el(label,'chip',0,615,1080);
+ return t=>{const s=spring(t,tPop,11,.55);const u=prog(t,tUp,tUp+.5,eIO);tf(big,{s:mix(.2,1,s)*mix(1,.17,u),y:mix(0,-470,u),o:clamp((t-tPop)/.1)});const e=enter(t,tUp+.25,30);tf(lab,{...e,x:30})}};
+const bulbSVG=(s,id)=>`<svg width="${s}" height="${s*1.35}" viewBox="0 0 100 135"><defs><radialGradient id="g${id}" cx="50%" cy="40%"><stop offset="0" stop-color="#fff4d6"/><stop offset=".55" stop-color="#ffb347"/><stop offset="1" stop-color="#E8571B"/></radialGradient></defs><path class="glass" d="M50 6C27 6 12 23 12 44c0 15 8 24 15 32 5 6 7 11 7 17h32c0-6 2-11 7-17 7-8 15-17 15-32C88 23 73 6 50 6z" fill="#2b2d35" stroke="#55575f" stroke-width="4"/><rect x="34" y="99" width="32" height="10" rx="3" fill="#8a8c94"/><rect x="34" y="112" width="32" height="10" rx="3" fill="#8a8c94"/><path d="M40 124h20l-4 8h-12z" fill="#8a8c94"/><path class="fil" d="M38 72q6-14 12 0q6-14 12 0" fill="none" stroke="#6b6d75" stroke-width="4"/></svg>`;
+const light=(b,on,id)=>{const g=b.querySelector('.glass');g.setAttribute('fill',on>0?`url(#g${id})`:'#2b2d35');b.querySelector('.fil').setAttribute('stroke',on>.5?'#fff':'#6b6d75');b.style.filter=`drop-shadow(0 0 ${on*90}px #ffa64dcc)`};
+const rays=(cx,cy,r1,r2,n=12)=>[...Array(n)].map((_,i)=>`<line x1="${cx}" y1="${cy-r1}" x2="${cx}" y2="${cy-r2}" stroke="#E8571B" stroke-width="14" stroke-linecap="round" transform="rotate(${i*360/n} ${cx} ${cy})"/>`).join('');
+const icon={
+ play:'<path d="M35 25l45 25-45 25z" fill="#E8571B"/>',
+ pad:'<rect x="8" y="30" width="84" height="44" rx="22" fill="none" stroke="#fff" stroke-width="7"/><path d="M28 42v20M18 52h20" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="66" cy="46" r="5" fill="#E8571B"/><circle cx="76" cy="58" r="5" fill="#E8571B"/>',
+ gear:'<g fill="#fff">'+[...Array(8)].map((_,i)=>`<rect x="44" y="4" width="12" height="20" rx="3" transform="rotate(${i*45} 50 50)"/>`).join('')+'<circle cx="50" cy="50" r="30"/></g><circle cx="50" cy="50" r="12" fill="#1f2127"/>',
+ upload:'<path d="M50 80V24M28 44l22-22 22 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+ star:'<path d="M50 6l13 27 29 4-21 20 5 29-26-14-26 14 5-29-21-20 29-4z" fill="#fff"/>',
+ levels:'<rect x="14" y="56" width="20" height="30" rx="4" fill="#fff"/><rect x="40" y="38" width="20" height="48" rx="4" fill="#fff"/><rect x="66" y="18" width="20" height="68" rx="4" fill="#fff"/>',
+ list:'<rect x="18" y="14" width="64" height="72" rx="8" fill="none" stroke="#fff" stroke-width="8"/><path d="M32 38h36M32 56h24" stroke="#fff" stroke-width="8" stroke-linecap="round"/>',
+ code:'<path d="M34 28L12 50l22 22M66 28l22 22-22 22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+const ic=(name,s=100)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100">${icon[name]}</svg>`;
+const tile=(name,size=170,bg='#2b2d35')=>`<div class="tl" style="width:${size}px;height:${size}px;border-radius:${size*.26}px;background:${bg};display:grid;place-items:center">${ic(name,size*.62)}</div>`;
+const SHOT=P.get('shot')||'H1';const scenes={};const FT=P.get('ft')==='1';
+const PG='#F2B705',CD='#36C5F0',DIM='#34363e';
+document.head.insertAdjacentHTML('beforeend',`<style>.ar{font-family:'Noto Kufi Arabic','Noto Sans',sans-serif;direction:rtl;font-weight:700}.ctr{display:flex;justify-content:center;align-items:center;gap:.28em;text-align:center}.col{flex-direction:column;gap:6px}.n{font-family:'Noto Sans',sans-serif;font-weight:900;direction:ltr}</style>`);
+if(FT){['bg','dots'].forEach(i=>document.getElementById(i).style.display='none');document.body.style.background='transparent';document.documentElement.style.background='transparent'}
+const R=JSON.parse(P.get('rects')||'[]');
+const box=(html,x,y,w,h,{bg='#1f2127',bd=DIM,rad=34,fs=56,col='#fff',cls='ar ctr'}={})=>{const d=el(html,cls,x,y,w,h);Object.assign(d.style,{background:bg,border:`4px solid ${bd}`,borderRadius:rad+'px',fontSize:fs+'px',color:col,boxShadow:'0 24px 50px #0008',whiteSpace:'nowrap'});return d};
+const txt=(html,x,y,w,fs,col='#fff',cls='ar')=>{const d=el(html,cls,x,y,w);Object.assign(d.style,{fontSize:fs+'px',color:col,textAlign:'center',lineHeight:1.25});return d};
+const tag=(name,col,x,y,w=360,h=110,fs=56)=>box(name,x,y,w,h,{bg:col,bd:col,col:'#121317',fs,rad:h/2});
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const count=(t,t0,t1,to)=>to*prog(t,t0,t1,bez(.25,.6,.3,1));
+const frames=()=>R.map(r=>{const f=el('','',r[0]-8,r[1]-8,r[2]+16,r[3]+16);Object.assign(f.style,{border:'8px solid #fff',borderRadius:'34px',boxShadow:'0 0 0 2px #0006'});return f});
+const shake=(t,t0,a=14)=>t>t0?Math.sin((t-t0)*40)*a*Math.exp(-(t-t0)*5):0;
+const flag=(stripes,w=220,h=146,extra='')=>`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="border-radius:14px;box-shadow:0 10px 30px #0008">${stripes.map((c,i)=>`<rect x="0" y="${i*h/stripes.length}" width="${w}" height="${h/stripes.length+1}" fill="${c}"/>`).join('')}${extra}</svg>`;
+const trophy=(col,s=220)=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M28 12h44v18c0 14-10 25-22 25S28 44 28 30z" fill="${col}"/><path d="M28 18H14c0 14 6 20 16 21M72 18h14c0 14-6 20-16 21" fill="none" stroke="${col}" stroke-width="6"/><rect x="44" y="54" width="12" height="16" fill="${col}"/><rect x="30" y="70" width="40" height="10" rx="3" fill="${col}"/><rect x="24" y="80" width="52" height="10" rx="3" fill="${col}"/></svg>`;
+const burst=(cx,cy,r1,r2,col,n=12)=>SV(rays(cx,cy,r1,r2,n).replaceAll('#E8571B',col));
+const coins=(t,t0,col=PG,n=26)=>{const cs=[...Array(n)].map((_,i)=>{const c=el('$','n ctr',60+((i*397)%960),0,70,70);Object.assign(c.style,{borderRadius:'35px',background:col,color:'#121317',fontSize:'44px'});return c});
+ return t=>cs.forEach((c,i)=>{const s=t0+(i%9)*.09+Math.floor(i/9)*.25;const u=t-s;tf(c,{y:u>0?380+u*u*900+u*200:300,r:u*200*(i%2?1:-1),o:u>0&&u<1.4?1:0})})};
+
+// H1 PUBG or COD? the question never ends, let's see the numbers (split footage)
+scenes.H1=()=>{const fr=frames();const tC=W('كود'),tV=W('ولا'),tN=W('الأرقام');
+ const a=tag('ببجي',PG,60,440,300,100),b=tag('كود موبايل',CD,660,1000,360,100);
+ const vs=box('<span class="n">VS</span>',440,960,200,140,{bg:'#121317',bd:'#fff',fs:80,rad:70});
+ const nm=box('<span class="n">123</span>',380,1610,320,140,{bg:'#fff',bd:'#fff',col:'#121317',fs:90,rad:40});
+ return t=>{tf(a,popIn(t,.05));tf(b,popIn(t,tC));tf(vs,add(popIn(t,tV),{r:Math.sin(t*3)*4}));tf(nm,add(popIn(t,tN-.05),{y:-(1-spring(t,tN,12,.6))*80}))}};
+
+// L1 history: vertical timeline 2003 COD series / 2017 PUBG PC / 2018 PUBG mobile / 01.10.2019 COD mobile
+scenes.L1=()=>{const tH=W('بالتاريخ'),n=[[W('سلسلة'),W('ألفين'),'2003','سلسلة كول أوف ديوتي',CD],[W('أما'),W('نزلت'),'2017','ببجي (كمبيوتر)',PG],[W('ونسختها'),W('إجت'),'2018','ببجي موبايل',PG],[W('وكود'),W('شهر'),'01/10/2019','كود موبايل',CD]];
+ const tPC=W('الكمبيوتر'),tCon=W('والكونسول');
+ const hd=txt('التاريخ',0,560,1080,72,'#fff');const X=900,Y0=760,DY=270;
+ const sv=SV(`<path class="ln" d="M${X} ${Y0} V${Y0+DY*3}" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`+n.map((_,i)=>ring(X,Y0+i*DY,26,8,n[i][4])).join(''));const ln=prepStroke(sv.querySelector('.ln'));const rgs=[...sv.querySelectorAll('circle')].map(prepStroke);
+ const yrs=n.map((v,i)=>{const d=txt(v[2],120,Y0+i*DY-80,700,96,v[4],'n');d.style.textAlign='right';return d});
+ const nms=n.map((v,i)=>{const d=txt(v[3],120,Y0+i*DY+30,700,50,'#fff');d.style.textAlign='right';return d});
+ const pc=tag('<span class="n" style="font-size:40px">PC</span>','#fff',120,Y0+110,170,80),con=tag('<span class="n" style="font-size:40px">CONSOLE</span>','#fff',310,Y0+110,260,80);
+ CAM=[[0,1,0,0],[n[1][0],1,0,0],[n[2][0],1,0,-120],[n[3][0],1,0,-220],[DUR,1.03,0,-230]];
+ return t=>{tf(hd,add(enter(t,tH-.1,40),{o:1-prog(t,n[2][0]-.3,n[2][0])}));drawP(ln,t,n[0][0],n[3][0]-n[0][0]+.4);n.forEach((v,i)=>{drawP(rgs[i],t,v[0],.4);tf(nms[i],enter(t,v[0],60));tf(yrs[i],add(popIn(t,v[1]-.05),{x:0}))});tf(pc,popIn(t,tPC));tf(con,popIn(t,tCon))}};
+
+// F1 same family: root ? -> Tencent; two game cards with studios; brothers; each its own road
+scenes.F1=()=>{const tF=W('العيلة'),tP=W('ببجي'),tS1=W('استوديو'),tT=W('لتينسنت'),tC=W('وكود'),tB=W('أخوة'),tR=W('طريق');const tS2=WORDS.filter(w=>w[0].includes('استوديو'))[1]?.[1]||tC+1.3;const tT2=WORDS.filter(w=>w[0].includes('لتينسنت'))[1]?.[1]||tC+2;
+ const root=box('<span class="q">؟</span>',340,620,400,170,{fs:90});const rq=root.querySelector('.q');
+ const sv=SV(`<path class="l1" d="M540 790 C540 900 270 900 270 1010" fill="none" stroke="${PG}" stroke-width="8" stroke-linecap="round"/><path class="l2" d="M540 790 C540 900 810 900 810 1010" fill="none" stroke="${CD}" stroke-width="8" stroke-linecap="round"/><path class="lk" d="M440 1110 H640" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 22"/><path class="r1" d="M270 1310 C270 1450 120 1500 100 1640" fill="none" stroke="${PG}" stroke-width="10" stroke-linecap="round"/><path class="r2" d="M810 1310 C810 1450 960 1500 980 1640" fill="none" stroke="${CD}" stroke-width="10" stroke-linecap="round"/>`);
+ const [l1,l2,lk,r1,r2]=['.l1','.l2','.lk','.r1','.r2'].map(s=>prepStroke(sv.querySelector(s)));lk.style.strokeDasharray='2 22';
+ const gp=box('ببجي موبايل',90,1010,360,200,{bd:PG,col:PG,fs:52}),gc=box('كود موبايل',630,1010,360,200,{bd:CD,col:CD,fs:52});
+ const s1=txt('<span class="n">LightSpeed &amp; Quantum</span>',40,1225,460,34,'#9a9ca6','n'),s2=txt('<span class="n">TiMi Studio</span>',580,1225,460,34,'#9a9ca6','n');
+ CAM=[[0,1.06,0,80],[tP,1,0,0],[tB,1,0,0],[tR,1.0,0,-120],[DUR,1.0,0,-140]];
+ return t=>{tf(root,popIn(t,tF-.1));const on=t>tT;rq.innerHTML=on?'<span class="n" style="font-size:84px">Tencent</span>':'؟';root.style.borderColor=on?'#fff':DIM;if(on)tf(root,add(popIn(t,tF-.1),{s:1+.08*Math.exp(-(t-tT)*6)}));
+  drawP(l1,t,tP-.1,.5);tf(gp,popIn(t,tP));tf(s1,enter(t,tS1,30));drawP(l2,t,tC-.1,.5);tf(gc,popIn(t,tC));tf(s2,enter(t,tS2,30));
+  lk.style.strokeDashoffset=0;lk.style.opacity=clamp((t-tB)/.2);drawP(r1,t,tR-.5,.6);drawP(r2,t,tR-.5,.6)}};
+
+// S1 PUBG impression (footage): traditional combat - you & your weapon, aim, cover
+scenes.S1=()=>{const fr=frames();const tP=W('ببجي'),tQ=W('القتال'),c=[[W('وسلاحك'),'سلاحك'],[W('الإصابة'),'إصابتك'],[W('بتحمي'),'حمايتك']];
+ const hd=txt('<span style="color:'+PG+'">ببجي</span> = القتال التقليدي',0,560,1080,64);
+ const ch=c.map((v,i)=>box(v[1],60+(2-i)*330,1300,300,130,{bd:PG,fs:54}));
+ return t=>{fr.forEach(f=>tf(f,{o:1}));tf(hd,enter(t,tQ-.15,40));hd.style.opacity=t<tP?0:hd.style.opacity;ch.forEach((d,i)=>{tf(d,popIn(t,c[i][0]));d.style.background=t>c[i][0]+.1?PG:'#1f2127';d.style.color=t>c[i][0]+.1?'#121317':'#fff'})}};
+
+// S2 COD impression (footage): future combat, modern tools, the right tool wins
+scenes.S2=()=>{const fr=frames();const tF=W('قتال'),tT=W('أدوات'),tW=W('الفوز');
+ const hd=txt('<span style="color:'+CD+'">كود</span> = قتال المستقبل',0,560,1080,64);
+ const a=box('أدوات حديثة',150,1300,380,130,{bd:CD,fs:54}),w=box('= الفوز',560,1300,380,130,{bd:CD,fs:54});
+ return t=>{tf(hd,enter(t,tF-.15,40));tf(a,popIn(t,tT));tf(w,popIn(t,tW-.1));w.style.background=t>tW?CD:'#1f2127';w.style.color=t>tW?'#121317':'#fff'}};
+
+// D1 COD's name was ready -> 100M+ downloads first week, biggest mobile launch
+scenes.D1=()=>{const tH=W('تاريخ'),tN=W('اسمها'),tR=W('جاهز'),tP=W('والناس'),tW=W('أسبوع'),tM=W('أكتر'),tE=W('تحميل'),tB=W('أكبر');
+ const name=box('<span class="n">CALL OF DUTY</span>',190,600,700,150,{bd:CD,col:CD,fs:64});const since=tag('<span class="n" style="font-size:40px">2003</span>',CD,440,780,200,80);
+ const chk=el(`<div style="width:110px;height:110px;border-radius:55px;background:#fff;display:grid;place-items:center"><svg width="60" height="60" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="${CD}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`,'',830,560);
+ const ppl=[...Array(12)].map((_,i)=>{const d=el('','',150+(i%6)*140,900+Math.floor(i/6)*110,70,70);Object.assign(d.style,{borderRadius:'35px 35px 14px 14px',background:'#4a4c55'});return d});
+ const wk=tag('الأسبوع الأول','#fff',340,900,400,100,48);
+ const num=txt('',0,1060,1080,150,'#fff','n');const lab=txt('تحميل',0,1250,1080,60,'#9a9ca6');
+ const badge=box('أكبر انطلاقة للعبة موبايل <span class="n">2019</span>',140,1420,800,140,{bg:CD,bd:CD,col:'#121317',fs:50});const bs=burst(540,1490,440,500,CD,16);
+ CAM=[[0,1,0,40],[tW,1,0,0],[tB,1,0,-60],[DUR,1.03,0,-60]];
+ return t=>{tf(name,popIn(t,tH-.2));tf(since,popIn(t,tH+.2));tf(chk,popIn(t,tR));const pg=prog(t,tW-.3,tW,eIn);
+  ppl.forEach((d,i)=>tf(d,{...popIn(t,tP+i*.06),o:clamp((t-tP-i*.06)/.1)*(1-pg)}));tf(wk,popIn(t,tW));
+  const v=count(t,tM,tE+.1,100000000);num.textContent=t<tM?'':'+'+fmt(v);tf(num,{s:t>tE+.1?1+.06*Math.exp(-(t-tE-.1)*6):1,o:t<tM?0:1});tf(lab,enter(t,tE,30));
+  tf(badge,popIn(t,tB));bs.style.opacity=clamp((t-tB)/.15)*(1-clamp((t-tB-.6)/.4));bs.style.transform=`scale(${mix(.7,1.1,prog(t,tB,tB+.8))})`;bs.style.transformOrigin='540px 1490px'}};
+
+// D2 PUBG ~28M first week vs COD 100M bars; the name made the difference
+scenes.D2=()=>{const tP=W('ببجي'),t28=W('تمانية'),tM=W('مليون'),tN=W('الاسم'),tD=W('فرق');const base=1500,H=760;
+ const bc=el('','',600,base-H,260,H),bp=el('','',220,base,260,0);Object.assign(bc.style,{background:CD,borderRadius:'24px 24px 0 0'});Object.assign(bp.style,{background:PG,borderRadius:'24px 24px 0 0'});
+ const lc=txt('100M+',600,base-H-100,260,70,CD,'n'),lp=txt('',220,0,260,70,PG,'n');
+ const nc=txt('كود موبايل',560,base+20,340,44,'#fff'),np=txt('ببجي موبايل',180,base+20,340,44,'#fff');
+ const sv=SV(`<path class="br" d="M490 ${base-H} H560 M490 ${base-H*.28} H520 V${base-H} " fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`);const br=prepStroke(sv.querySelector('.br'));
+ const nameTag=tag('الاسم','#fff',380,base-H-230,320,100,52);
+ return t=>{tf(bc,{o:1});tf(lc,{o:1});tf(nc,{o:1});tf(np,popIn(t,tP));const h=H*.28*prog(t,t28,tM+.2);bp.style.top=(base-h)+'px';bp.style.height=h+'px';
+  lp.textContent=t<t28?'':'~'+Math.round(28*prog(t,t28,tM+.2))+'M';lp.style.top=(base-h-100)+'px';drawP(br,t,tD-.1,.4);tf(nameTag,popIn(t,tN))}};
+
+// A1 Google Play best game: 2018 PUBG, 2019 COD +2 awards
+scenes.A1=()=>{const tG=W('جوجل'),tP=W('ببجي'),tB=W('أفضل'),tY=W('ألفين'),tN=W('وبالسنة'),tC=W('كود'),tX=W('جائزتين');
+ const gp=box('<span class="n">Google Play</span>',290,580,500,120,{fs:56});const best=txt('أفضل لعبة',0,730,1080,56,'#9a9ca6');
+ const c1=box(`${trophy(PG,200)}<div class="n" style="font-size:72px;color:${PG}">2018</div><div style="font-size:46px">ببجي</div>`,90,850,420,560,{bd:PG,cls:'ar ctr col'});
+ const c2=box(`${trophy(CD,200)}<div class="n y2" style="font-size:72px;color:${CD}">2019</div><div class="nm" style="font-size:46px">كود</div>`,570,850,420,560,{bd:CD,cls:'ar ctr col'});
+ const plus=tag('<span class="n">+2</span> جائزة',CD,620,1460,320,100,48);const nm2=c2.querySelector('.nm');
+ return t=>{tf(gp,popIn(t,tG));tf(best,enter(t,tB,30));tf(c1,add(enter(t,tP,120),sway(t,0,3)));c1.querySelector('.n').style.opacity=t>tY?1:0;
+  tf(c2,add(enter(t,tN,120),sway(t,1,3)));nm2.style.opacity=t>tC?1:0;tf(plus,popIn(t,tX))}};
+
+// M1 profits: PUBG crushes, until 2022 over $8B
+scenes.M1=()=>{const tR=W('للأرباح'),tP=W('ببجي'),tK=W('بتكسح'),tY=W('ألفين'),tO=W('تخطّت'),tD=W('دولار');
+ const hd=txt('الأرباح',0,580,1080,90,'#fff');const pg=box('ببجي موبايل',290,760,500,150,{bd:PG,col:PG,fs:64});
+ const yr=tag('حتى <span class="n">2022</span>','#fff',390,960,300,100,48);
+ const num=txt('',0,1120,1080,190,PG,'n');const sub=txt('مليار دولار',0,1340,1080,64,'#fff');const cn=coins(0,tD);
+ return t=>{tf(hd,enter(t,tR-.1,40));tf(pg,add(popIn(t,tP),{x:shake(t,tK)}));tf(yr,popIn(t,tY));const v=count(t,tO,tD,8);num.textContent=t<tO?'':'+$'+(v).toFixed(1).replace('.0','')+'B';tf(num,{s:t>tD?1+.07*Math.exp(-(t-tD)*6):1});tf(sub,enter(t,tO+.2,30));cn(t)}};
+
+// M2 COD ~1.5B same year -> PUBG more than 5x (five COD blocks next to PUBG bar)
+scenes.M2=()=>{const tC=W('كود'),tA=W('حوالي'),tB=W('مليار'),tP=W('ببجي'),t5=W('خمس');const base=1560,U=88;
+ const bp=el('','',200,base-U*8/1.5*1.5,280,U*8/1.5*1.5);Object.assign(bp.style,{background:PG,borderRadius:'24px 24px 0 0'});const bh=U*8/1.5*1.5;
+ const lp=txt('+$8B',200,base-bh-100,280,70,PG,'n'),np=txt('ببجي',200,base+20,280,46);
+ const unit=U*1.5;const blocks=[...Array(5)].map((_,i)=>{const d=el('','',600,base-unit*(i+1)+4,280,unit-8);Object.assign(d.style,{background:CD,borderRadius:'16px'});return d});
+ const lc=txt('',600,0,280,64,CD,'n'),nc=txt('كود',600,base+20,280,46);
+ const x5=box('<span class="n">×5+</span>',700,600,280,140,{bg:'#fff',bd:'#fff',col:'#121317',fs:80});
+ return t=>{tf(bp,{o:1});tf(nc,popIn(t,tC));blocks.forEach((d,i)=>{const t0=i==0?tB-.1:t5-.3+i*.12;tf(d,{...popIn(t,t0),y:(1-spring(t,t0,13,.7))*-200})});
+  lc.textContent=t>tB?'$1.5B':'';lc.style.top=(base-unit-90)+'px';lc.style.opacity=t>t5-.2?0:1;tf(x5,popIn(t,t5+.4))}};
+
+// E2 PMGC 2025: Thailand, 40 teams, $3M, champion 500K+
+scenes.E2=()=>{const tH=W('وبالبطولات'),tP=W('ببجي'),tY=W('بألفين'),tT=W('بتايلاند'),t40=W('بأربعين'),tM=W('تلات'),tD=W('دولار'),tW=W('البطل'),tK=W('خمسمية');
+ const hd=el(trophy('#fff',150),'',465,560);const ev=box('بطولة ببجي العالمية <span class="n">2025</span>',140,740,800,130,{bd:PG,col:PG,fs:52});
+ const fl=el(flag(['#A51931','#F4F5F8','#2D2A4A','#2D2A4A','#F4F5F8','#A51931'],200,132),'',140,920);const fn=txt('تايلاند',350,950,240,52);
+ const sq=[...Array(40)].map((_,i)=>{const d=el('','',620+(i%8)*40,915+Math.floor(i/8)*30,30,22);Object.assign(d.style,{background:PG,borderRadius:'5px'});return d});const tn=txt('<span class="n">40</span> فريق',600,1080,340,46);
+ const num=txt('',0,1160,1080,170,PG,'n');const sub=txt('مجموع الجوائز',0,1350,1080,50,'#9a9ca6');
+ const ch=box('البطل: <span class="n">+$500K</span>',190,1460,700,130,{bg:PG,bd:PG,col:'#121317',fs:58});
+ CAM=[[0,1,0,40],[tP,1,0,0],[tW,1,0,0],[tW+.5,1,0,-80],[DUR,1.02,0,-80]];
+ return t=>{tf(hd,add(popIn(t,tH),{r:Math.sin(t*2)*4}));tf(ev,enter(t,tP));ev.querySelector('.n').style.opacity=t>tY?1:0;tf(fl,popIn(t,tT));tf(fn,enter(t,tT,30));
+  sq.forEach((d,i)=>tf(d,popIn(t,t40+i*.012)));tf(tn,enter(t,t40+.4,30));const v=count(t,tM,tD,3);num.textContent=t<tM?'':'$'+(v).toFixed(1).replace('.0','')+'M';tf(num,{s:t>tD?1+.07*Math.exp(-(t-tD)*6):1});tf(sub,enter(t,tM,30));tf(ch,popIn(t,tK))}};
+
+// E3 COD World Championship 2024: final in USA, ~$1M, champion 400K
+scenes.E3=()=>{const tC=W('كود'),tY=W('بألفين'),tF=W('النهائي'),tU=W('بأمريكا'),tM=W('مليون'),tW=W('والبطل'),tK=W('أربعمية');
+ const prev=box('ببجي <span class="n">$3M</span>',140,580,360,100,{bd:PG,col:PG,fs:44});
+ const ev=box('بطولة كود العالمية <span class="n">2024</span>',140,740,800,130,{bd:CD,col:CD,fs:52});
+ const us=el(flag(['#B22234','#fff','#B22234','#fff','#B22234','#fff','#B22234'],200,132,'<rect x="0" y="0" width="86" height="72" fill="#3C3B6E"/>'),'',140,920);const un=txt('النهائي: أمريكا',350,950,420,50);
+ const num=txt('',0,1160,1080,170,CD,'n');const sub=txt('مجموع الجوائز (تقريباً)',0,1350,1080,50,'#9a9ca6');
+ const ch=box('البطل: <span class="n">$400K</span>',190,1460,700,130,{bg:CD,bd:CD,col:'#121317',fs:58});
+ CAM=[[0,1,0,40],[tC,1,0,0],[tW,1,0,0],[tW+.5,1,0,-80],[DUR,1.02,0,-80]];
+ return t=>{tf(prev,{o:1});tf(ev,enter(t,tC-.1));ev.querySelector('.n').style.opacity=t>tY?1:0;tf(us,popIn(t,tU));tf(un,enter(t,tF,30));
+  const v=count(t,tM-.4,tM+.4,1);num.textContent=t<tM-.4?'':'~$'+(v).toFixed(1).replace('.0','')+'M';tf(num,{s:t>tM+.4?1+.07*Math.exp(-(t-tM-.4)*6):1});tf(sub,enter(t,tM-.3,30));tf(ch,popIn(t,tK))}};
+
+// W1 weak phone -> PUBG MOBILE FLASH, < 1GB, plays with friends on the regular version
+scenes.W1=()=>{const tW=W('ضعيف'),tP=W('ببجي'),tL=W('خفيفة'),tN=WORDS.filter(w=>w[0].includes('ببجي'))[1]?.[1]||4.5,tG=W('أقل'),tF=W('صحابك'),tR=W('العادية');
+ const ph=(x,y,label,col)=>{const d=el(`<div style="width:200px;height:360px;border-radius:40px;border:8px solid ${col};background:#1f2127;display:grid;place-items:center"><div class="ar" style="font-size:36px;color:${col};text-align:center">${label}</div></div>`,'',x,y);return d};
+ const weak=ph(440,600,'<span class="n" style="font-size:60px">!</span>','#8a8c94');
+ const fl=box('<span class="n" style="color:'+PG+'">PUBG MOBILE</span><span class="n" style="color:#fff;margin-left:20px">FLASH</span>',90,1010,900,150,{bd:PG,fs:62,cls:'ctr'});fl.style.display='flex';fl.style.justifyContent='center';fl.style.alignItems='center';
+ const light=tag('نسخة خفيفة رسمية',PG,290,880,500,100,48);
+ const gb=box('<span class="n">&lt; 1 GB</span>',340,1200,400,130,{bg:'#fff',bd:'#fff',col:'#121317',fs:72});
+ const p1=ph(150,1380,'<span class="n">FLASH</span>',PG),p2=ph(730,1380,'العادية',PG);
+ const sv=SV(`<path class="lk" d="M360 1560 H720" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`);const lk=prepStroke(sv.querySelector('.lk'));
+ CAM=[[0,1,0,120],[tP,1,0,60],[tG,1,0,0],[tF,1,0,-160],[DUR,1.02,0,-170]];
+ return t=>{tf(weak,add(popIn(t,tW-.2),{x:shake(t,tW,10),o:1-prog(t,tP,tP+.3)}));tf(light,popIn(t,tL));tf(fl,popIn(t,tN));tf(gb,popIn(t,tG));tf(p1,enter(t,tF-.1));tf(p2,enter(t,tF+.15));drawP(lk,t,tF+.2,.4);p2.style.opacity=t<tR-.6?Math.min(+p2.style.opacity,1):p2.style.opacity}};
+
+// C1 PUBG loves surprises: Godzilla, Dragon Ball, Lamborghini
+scenes.C1=()=>{const tP=W('وببجي'),tS=W('المفاجآت'),c=[[W('غودزيلا'),'غودزيلا','#7BD96B'],[W('ودراغون'),'دراغون بول','#FF9A3C'],[W('لامبورغيني'),'لامبورغيني',PG]];
+ const pg=box('ببجي',390,600,300,110,{bd:PG,col:PG,fs:56});
+ const gift=el(`<svg width="300" height="300" viewBox="0 0 100 100"><rect x="14" y="44" width="72" height="48" rx="6" fill="#2b2d35" stroke="${PG}" stroke-width="4"/><rect class="lid" x="8" y="30" width="84" height="16" rx="4" fill="${PG}"/><rect x="45" y="44" width="10" height="48" fill="${PG}"/></svg>`,'',390,800);const lid=gift.querySelector('.lid');
+ const cs=c.map((v,i)=>box(v[1],190,1120+i*170,700,140,{bd:v[2],col:v[2],fs:60}));
+ return t=>{tf(pg,popIn(t,tP));tf(gift,add(popIn(t,tS-.1),{r:Math.sin(t*3)*3,s:1-prog(t,c[0][0],c[0][0]+.4)*.25,y:-prog(t,c[0][0],c[0][0]+.4)*80}));const o=prog(t,c[0][0]-.3,c[0][0]);lid.setAttribute('transform',`translate(${o*30} ${-o*40}) rotate(${o*25} 50 38)`);
+  cs.forEach((d,i)=>tf(d,add({y:(1-spring(t,c[i][0]-.05,12,.6))*-300,o:clamp((t-c[i][0]+.05)/.12),s:mix(.4,1,spring(t,c[i][0]-.05,12,.6))},sway(t,i,3))))}};
+
+// B1 strange story: PUBG Mobile banned in India 02/09/2020, came back as BGMI
+scenes.B1=()=>{const tS=W('غريبة'),tP=W('ببجي'),tB=W('انحظرت'),tI=W('بالهند'),tD=W('بتاريخ'),tR=W('ورجعت'),tN=W('بي');
+ const q=txt('قصة غريبة',0,560,1080,72);const pg=box('ببجي موبايل',240,720,600,160,{bd:PG,col:PG,fs:64});
+ const st=box('محظورة',330,820,420,120,{bg:'#E53935',bd:'#fff',col:'#fff',fs:72,rad:20});
+ const fl=el(flag(['#FF9933','#fff','#138808'],220,146,'<circle cx="110" cy="73" r="18" fill="none" stroke="#000080" stroke-width="4"/>'),'',200,960);const fn=txt('الهند',440,990,200,56);
+ const dt=tag('<span class="n">02/09/2020</span>','#fff',640,980,300,100,46);
+ const sv=SV(`<path class="ar" d="M540 1150 V1300" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path class="ah" d="M500 1265 L540 1305 L580 1265" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`);const ar=prepStroke(sv.querySelector('.ar')),ah=prepStroke(sv.querySelector('.ah'));
+ const bg=box('<span class="n">BGMI</span>',290,1340,500,170,{bg:PG,bd:PG,col:'#121317',fs:96});const nw=txt('اسم جديد',0,1530,1080,50,'#9a9ca6');
+ return t=>{tf(q,enter(t,tS-.2,40));tf(pg,add(popIn(t,tP),{x:shake(t,tB+.15,12)}));pg.style.filter=t>tB?'saturate(.3) brightness(.7)':'none';tf(st,{s:mix(2.2,1,prog(t,tB,tB+.18,eIn)),o:clamp((t-tB)/.08),r:-10});
+  tf(fl,popIn(t,tI));tf(fn,enter(t,tI,30));tf(dt,popIn(t,tD+.3));drawP(ar,t,tR,.35);drawP(ah,t,tR+.3,.2);tf(bg,popIn(t,tN));tf(nw,enter(t,W('جديد'),30))}};
+
+// B2 COD announced for China 2018, arrived end of 2020 (25/12/2020), after the global launch 2019
+scenes.B2=()=>{const tC=W('وكود'),tA=W('معلنة'),tY=W('ألفين'),tE=W('آخر'),tAf=W('بعد'),tW=W('العالم');
+ const cd=box('كود موبايل',290,580,500,130,{bd:CD,col:CD,fs:60});const X0=150,X1=930,Y=1080;
+ const sv=SV(`<path class="ln" d="M${X0} ${Y} H${X1}" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`+ring(X0,Y,24,8,CD)+ring(540,Y,24,8,'#fff')+ring(X1,Y,24,8,CD));const ln=prepStroke(sv.querySelector('.ln'));const [r0,r1,r2]=[...sv.querySelectorAll('circle')].map(prepStroke);
+ const n0=txt('<span class="n" style="font-size:72px">2018</span><br>إعلان للصين',X0-160,Y-260,320,44,CD),n2=txt('<span class="n" style="font-size:60px">25/12/2020</span><br>وصلت الصين',X1-230,Y+60,320,44,CD);n2.style.width='360px';
+ const n1=txt('<span class="n" style="font-size:72px">2019</span><br>كل العالم',540-160,Y-260,320,44,'#fff');
+ const glob=el(`<svg width="160" height="160" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="5"/><ellipse cx="50" cy="50" rx="18" ry="42" fill="none" stroke="#fff" stroke-width="4"/><path d="M8 50h84M15 30h70M15 70h70" stroke="#fff" stroke-width="4"/></svg>`,'',460,1240);
+ return t=>{tf(cd,popIn(t,tC));drawP(r0,t,tA,.3);tf(n0,enter(t,tA,40));n0.querySelector('.n').style.opacity=t>tY?1:0;drawP(ln,t,tA+.2,tE-tA);drawP(r2,t,tE,.3);tf(n2,enter(t,tE,40));
+  drawP(r1,t,tAf,.3);tf(n1,popIn(t,tAf+.1));tf(glob,add(popIn(t,tW-.3),{r:t*30}))}};
+
+// V1 summary: COD name, history, record launch | PUBG strongest by numbers: profits, tournaments, light version
+scenes.V1=()=>{const tC=W('كود'),i1=[[W('الاسم'),'الاسم والتاريخ'],[W('وانطلاقة'),'انطلاقة قياسية']],tP=W('ببجي'),tS=W('الأقوى'),i2=[[W('أرباح'),'أرباح أكتر'],[W('وبطولات'),'بطولات أكبر'],[W('ونسخة'),'نسخة للأجهزة الضعيفة']];
+ const c=box('<div style="font-size:54px;color:'+CD+'">كود</div>',90,600,900,120,{bd:CD,fs:54});const ci=i1.map((v,i)=>box(v[1],90+(1-i)*455,740,445,110,{fs:42}));
+ const p=box('<div style="font-size:60px;color:'+PG+'">ببجي</div>',90,940,900,140,{bd:PG,fs:60});const crown=el(`<svg width="150" height="110" viewBox="0 0 100 70"><path d="M8 62L4 14l26 22L50 4l20 32 26-22-4 48z" fill="${PG}"/></svg>`,'',860,880);
+ const sTag=tag('الأقوى بالأرقام',PG,290,1100,500,100,48);const pi=i2.map((v,i)=>box(v[1],190,1230+i*150,700,130,{bd:PG,fs:50}));
+ CAM=[[0,1,0,40],[tP,1,0,0],[i2[1][0],1,0,-80],[DUR,1.02,0,-100]];
+ return t=>{tf(c,popIn(t,tC));ci.forEach((d,i)=>tf(d,popIn(t,i1[i][0])));const dim=prog(t,tP,tP+.4);[c,...ci].forEach(d=>d.style.filter=`brightness(${1-dim*.45})`);
+  tf(p,popIn(t,tP));tf(crown,add(popIn(t,tS+.2),{r:20+Math.sin(t*3)*5}));tf(sTag,popIn(t,tS));pi.forEach((d,i)=>{tf(d,enter(t,i2[i][0]-.05,100));d.style.background=t>i2[i][0]+.2?PG:'#1f2127';d.style.color=t>i2[i][0]+.2?'#121317':'#fff'})}};
+
+// V2 taste (split footage): traditional -> PUBG, future -> COD
+scenes.V2=()=>{const fr=frames();const tT=W('القتال'),tP=W('ببجي'),tF=W('قتال'),tC=W('كود'),tQ=W('ذوق');
+ const q=box('ذوق',400,950,280,120,{bg:'#121317',bd:'#fff',fs:60,rad:60});
+ const a=tag('القتال التقليدي','#fff',60,420,440,100,46),pa=tag('ببجي',PG,700,420,320,100,54);
+ const b=tag('قتال المستقبل','#fff',60,1580,440,100,46),pb=tag('كود',CD,700,1580,320,100,54);
+ return t=>{tf(q,popIn(t,tQ-.1));tf(a,popIn(t,tT));tf(pa,popIn(t,tP));tf(b,popIn(t,tF));tf(pb,popIn(t,tC));fr[0].style.borderColor=t>tP&&t<tF?PG:'#fff';fr[1].style.borderColor=t>tC?CD:'#fff'}};
+
+// E1 and you? who are you with? comment; next comparison?
+scenes.E1=()=>{const tW=W('مين'),tK=W('اكتبلي'),tC=W('بالتعليقات'),tN=W('المقارنة');
+ const q=txt('مع مين؟',0,560,1080,90);const bp=box('ببجي',140,720,360,140,{bd:PG,col:PG,fs:60}),bc=box('كود',580,720,360,140,{bd:CD,col:CD,fs:60});
+ const inp=box('<div class="tx" style="font-size:42px;width:100%;text-align:right;padding:0 40px"></div>',110,940,860,130,{fs:42});const tx=inp.querySelector('.tx');const s='أنا مع ...';
+ const nx=box('<span class="n">?</span><span class="n">VS</span>',340,1140,400,140,{bg:'#fff',bd:'#fff',col:'#121317',fs:70});
+ return t=>{tf(q,enter(t,.05,40));tf(bp,popIn(t,tW));tf(bc,popIn(t,tW+.12));tf(inp,enter(t,tK-.1,120));tx.textContent=s.slice(0,Math.floor(clamp((t-tC)/.7)*s.length));tf(nx,popIn(t,tN))}};
+
+const draw=scenes[SHOT]();
+window.seek=t=>{draw(t);const c=camAt(t);C.style.transform=`translate(${c[2]}px,${c[3]}px) scale(${c[1]})`;document.getElementById('dots').style.transform=`translate(${(t*6)%44}px,${(t*4)%44}px)`};
+window.seek(0);document.fonts.ready.then(()=>window.ready=true);
+</script></body></html>
