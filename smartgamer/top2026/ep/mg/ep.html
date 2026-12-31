@@ -110,6 +110,7 @@ const DLR={5:['ludo','لودو كينغ','لودو أونلاين مع صحاب�
 const RVR={5:['gossip','غوسيب هاربر','دمج أغراض وقصة','',0],4:['royal','رويال ماتش','تطابق 3 وقصر الملك','',0],3:['monopoly','مونوبولي جو','المونوبولي بنسخة موبايل','$980M',980/1200],2:['roblox','روبلوكس','','$1.05B',1050/1200],1:['hok','هونر أوف كينغز','معارك 5 ضد 5، الأشهر بالصين','$1.2B+',1]};
 const rows=(M,col)=>Object.fromEntries([1,2,3,4,5].map(r=>[r,mkRow(r,...M[r].slice(0,4),M[r][4],col)]));
 const hdrDL=()=>header('الأكتر تحميلاً',DL,'↓'),hdrRV=()=>header('الأكتر ربحاً',PG,'$');
+const WS=s=>WORDS.find(w=>w[0].startsWith(s))?.[1];
 const Wn=(s,n)=>WORDS.filter(w=>w[0].includes(s))[n]?.[1];
 
 scenes.H1=()=>{const tY=W('بألفين'),tA=W('الجواب'),tN=W('مش');
@@ -118,12 +119,13 @@ scenes.H1=()=>{const tY=W('بألفين'),tA=W('الجواب'),tN=W('مش');
  CAM=[[0,1.08,0,30],[tY,1,0,0],[DUR,1.04,0,0]];
  return t=>{tf(y,popIn(t,tY-.1));drawP(rg,t,tY,.8);const g=prog(t,tN-.2,tN+.1,eIn);tf(q,{...popIn(t,tA),o:clamp((t-tA)/.1)*(1-g)});cs.forEach((c,i)=>tf(c,popIn(t,tN+i*.12)))}};
 scenes.I0=()=>{const tS=W('صرفت'),tM=W('أربعة'),tL=W('أقل'),tD=W('التحميلات'),tN=W('نزلت'),tB=W('كسّرت');
+ const y6=txt('2026',0,250,1920,230,'#fff','n');const odd=tag('سنة غريبة','#E53935',760,560,400,110,58);const qs=[0,1,2].map(i=>txt('؟',[560,1300,1440][i],[260,200,520][i],120,120,'#ffffff55','n'));
  const a=box(`<div class="n" style="font-size:96px;color:${PG}" id="m">$0</div><div style="font-size:40px">أرباح ألعاب الموبايل</div>`,240,170,640,300,{cls:'ar ctr col',bd:PG});const am=a.querySelector('#m');
  const ad=tag('<span class="n">-3.9% ↓</span>','#E53935',420,500,280,90,46);
  const b=box(`<div class="n" style="font-size:96px;color:${DL}">47B</div><div style="font-size:40px">تحميل</div>`,1040,170,640,300,{cls:'ar ctr col',bd:DL});const bd=tag('<span class="n">-6.9% ↓</span>','#E53935',1220,500,280,90,46);
  const L=['freefire','blockblast','roblox','hok','monopoly','royal','gossip','subway','ludo','endfield','flash'];const ics=L.map((n,i)=>el(ico(n,110),'',260+i*130,700));
  CAM=[[0,1,0,0],[tB-.3,1,0,0],[tB+.4,1,0,-30],[DUR,1.03,0,-30]];
- return t=>{tf(a,popIn(t,tS));am.textContent='$'+(44.5*fill(t,tM,1.8)).toFixed(1)+'B';tf(ad,add(popIn(t,tL),{y:shake(t,tL,6)}));tf(b,popIn(t,tD));tf(bd,popIn(t,tN));ics.forEach((d,i)=>tf(d,add(popIn(t,tB+i*.06),{y:Math.sin(t*2+i)*6})))}};
+ return t=>{const out=prog(t,tS-.45,tS-.05,eIn);tf(y6,{...popIn(t,W('ألفين')-.05),o:clamp((t-W('ألفين')+.05)/.1)*(1-out),y:-out*80});tf(odd,{...popIn(t,W('غريبة')),o:clamp((t-W('غريبة'))/.1)*(1-out),r:shake(t,W('غريبة'),4)});qs.forEach((q,i)=>tf(q,{...popIn(t,W('غريبة')+.15+i*.12),o:clamp((t-W('غريبة')-.15-i*.12)/.1)*(1-out),y:Math.sin(t*2+i)*10}));tf(a,popIn(t,tS));am.textContent='$'+(44.5*fill(t,tM,1.8)).toFixed(1)+'B';tf(ad,add(popIn(t,tL),{y:shake(t,tL,6)}));tf(b,popIn(t,tD));tf(bd,popIn(t,tN));ics.forEach((d,i)=>tf(d,add(popIn(t,tB+i*.06),{y:Math.sin(t*2+i)*6})))}};
 scenes.H2=()=>{const tL=W('الأرقام'),c=[[W('تحميلاً'),'تحميل','↓',DL],[W('ربحاً'),'أرباح','$',PG],[W('الجايزة'),'جائزة','',PG]];
  const hd=txt('الأرقام',0,110,1920,80);const cs=c.map((v,i)=>box(`<div class="n" style="font-size:110px;color:${v[3]}">${v[2]||trophy(PG,120)}</div><div style="font-size:52px">${v[1]}</div>`,1240-i*400,300,320,380,{bd:v[3],cls:'ar ctr col'}));
  return t=>{tf(hd,enter(t,tL-.2,40));cs.forEach((d,i)=>tf(d,add(enter(t,c[i][0]-.05,140),sway(t,i,3))))}};
@@ -136,7 +138,7 @@ scenes.I1=()=>{const t13=W('تلطعش'),tM=W('مية'),t10=W('عشرة'),tC=W('
  return t=>{tf(l1,enter(t,t13-.2,30));a.forEach((d,i)=>tf(d,popIn(t,t13+i*.05)));tf(n13,popIn(t,t13+.7));tf(tg,popIn(t,tM));tf(l2,enter(t,t10-.2,30));b.forEach((d,i)=>tf(d,popIn(t,t10+i*.05)));tf(n10,popIn(t,t10+.55));tf(top,popIn(t,tC-.3))}};
 scenes.D0=()=>{const tT=W('الأكتر'),h=hdrDL(),s=slots();return t=>{tf(h,enter(t,tT-.1,40));s.forEach((d,i)=>tf(d,popIn(t,tT+.3+(4-i)*.08)))}};
 scenes.D1=()=>{const h=hdrDL(),s=slots(),R=rows(DLR,DL);return t=>{tf(h,{o:1});s.forEach(d=>tf(d,{o:1}));showRow(R[5],t,W('لودو'),W('لعبة'),W('لودو')+.3);showRow(R[4],t,W('صب'),null,W('صب')+.3);hide(R,[1,2,3])}};
-scenes.D2=()=>{const h=hdrDL(),s=slots(),R=rows(DLR,DL);const tR=W('روبلوكس'),tN=W('بميتين'),tB=W('بلوك'),tD=W('لعبة'),tF=W('بفرق'),tK2=Wn('ميتين',1)||12.5;
+scenes.D2=()=>{const h=hdrDL(),s=slots(),R=rows(DLR,DL);const tR=W('روبلوكس'),tN=W('بميتين'),tB=WS('بلوك'),tD=W('لعبة'),tF=W('بفرق'),tK2=Wn('ميتين',1)||12.5;
  const chip=box('<span class="n">+200K</span>',300,rowY(2)+70,260,90,{bg:'#fff',bd:'#fff',col:'#121317',fs:50});
  CAM=[[0,1,0,0],[tF-.3,1,0,0],[tF+.3,1.3,0,140],[DUR-.6,1.3,0,140],[DUR,1,0,0]];
  return t=>{tf(h,{o:1});s.forEach(d=>tf(d,{o:1}));showRow(R[5],t,-1,-1,-1);showRow(R[4],t,-1,null,-1);showRow(R[3],t,tR,null,tN);showRow(R[2],t,tB,tD,tB+.4);hide(R,[1]);tf(chip,popIn(t,tK2))}};
@@ -194,7 +196,10 @@ scenes.E1=()=>{const tL=W('لعبة'),tK=W('اكتُبلي'),tC=W('بالتعل�
 scenes.I7=()=>{const tY=W('بألفين'),tS=W('اشترك');
  const y=txt('2027',0,170,1920,220,PG,'n');const q=box('؟',1440,220,160,160,{fs:100,bd:PG,col:PG,rad:80});
  const sub=box('<span class="n">Subscribe</span> 🔔',710,560,500,130,{bg:'#E53935',bd:'#E53935',fs:56});
- return t=>{tf(y,popIn(t,tY-.1));y.style.textShadow=`0 0 ${40+20*Math.sin(t*3)}px ${PG}88`;tf(q,popIn(t,tY+.5));tf(sub,add(popIn(t,tS),{s:t>tS+.6?1+.04*Math.sin((t-tS)*6):1}))}};
+ const tE=W('تفوتك');const L=['freefire','roblox','blockblast','subway','ludo','hok','monopoly','royal','gossip','endfield','flash'];const orb=L.map(n=>el(ico(n,90),'',0,0));
+ const ch=box('<div style="font-size:72px">اللاعب الذكي</div><div class="n" style="font-size:44px;color:'+PG+'">Smart Gamer</div>',610,330,700,240,{cls:'ar ctr col',bd:PG});
+ const nx=tag('المقارنة الجاية قريباً','#fff',710,610,500,90,42);
+ return t=>{const go=prog(t,tE-.3,tE+.1,eIn);[y,q].forEach(d=>d.style.opacity=1-go);if(t>tE-.3){tf(y,{o:1-go,y:-go*120});tf(q,{o:1-go,y:-go*120});tf(sub,{o:0})}tf(ch,{...popIn(t,tE),o:clamp((t-tE)/.1)});tf(nx,popIn(t,W('المقارنات')+.3));orb.forEach((d,i)=>{const a=i/L.length*Math.PI*2+t*.35,u=clamp((t-tE-.1-i*.04)/.35);tf(d,{x:915+Math.cos(a)*780*u,y:440+Math.sin(a)*400*u,s:u,o:u})});if(t>tE-.3)return;tf(y,popIn(t,tY-.1));y.style.textShadow=`0 0 ${40+20*Math.sin(t*3)}px ${PG}88`;tf(q,popIn(t,tY+.5));tf(sub,add(popIn(t,tS),{s:t>tS+.6?1+.04*Math.sin((t-tS)*6):1}))}};
 
 const draw=scenes[SHOT]();
 window.seek=t=>{draw(t);if(WIPE){const p=prog(t,0,.5,eIO);WIPE.style.clipPath=`inset(0 0 0 ${p*100}%)`}const c=camAt(t);C.style.transform=`translate(${c[2]}px,${c[3]}px) scale(${c[1]})`;document.getElementById('dots').style.transform=`translate(${(t*6)%44}px,${(t*4)%44}px)`};
