@@ -1,7 +1,7 @@
 # timeline + audio mix -> tl.json, mix.wav
 import json,subprocess,numpy as np,wave
 IDS=[l.split('\t')[0] for l in open('lines.tsv',encoding='utf8')]
-GAP=0.34;T0=0.3;TAIL=1.6
+GAP=0.26;T0=0.3;TAIL=1.3
 def dur(f):return float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f],capture_output=True,text=True).stdout)
 L=[];t=T0
 for i in IDS:
