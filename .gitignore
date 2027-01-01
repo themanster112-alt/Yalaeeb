@@ -357,3 +357,9 @@ smartgamer/top2026/ep/caps/
 smartgamer/top2026/ep/chk/
 smartgamer/top2026/ep/in/
 smartgamer/top2026/ep/*.log
+smartgamer/top2026/shorts/*/vo
+smartgamer/top2026/shorts/*/fr/
+smartgamer/top2026/shorts/*/cmp/
+smartgamer/top2026/shorts/*/caps/
+smartgamer/top2026/shorts/*/in/
+smartgamer/top2026/shorts/*/*.log
