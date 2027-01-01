@@ -1,0 +1,81 @@
+# بحث: شو صار لبيس وفيفا؟
+
+**تاريخ البحث:** 01/01/2027
+**قاعدة:** كل رقم هون من مصدر موثّق. اللي مش مؤكد مكتوب عليه.
+
+---
+
+## 1. بيس (PES) ← eFootball
+
+| المعلومة | التفاصيل | المصدر |
+|---|---|---|
+| البداية | أول لعبة بالسلسلة: J.League Jikkyou Winning Eleven، باليابان، 21/07/1995 | Wikipedia (Pro Evolution Soccer) |
+| الاسم بالغرب | أول الإصدارات بالغرب نزلت باسم Goal Storm، وبعدين ISS Pro Evolution (1999) | Wikipedia |
+| اسم PES | صار اسمها Pro Evolution Soccer بالغرب مع بلايستيشن 2 (2001) | TechSpot، Wikipedia |
+| الاسم باليابان | Winning Eleven | Konami |
+| PES 6 (2006) | من أشهر الإصدارات. جدول مبيعات (غير رسمي) بيقول حوالي 8.47 مليون نسخة | vgsales wiki (مش رسمي، ما نستخدمه كرقم بالسكربت) |
+| الإعلان عن eFootball | 21/07/2021: كونامي أعلنت إنه السلسلة صار اسمها eFootball، ومجانية | Konami (بيان رسمي) |
+| جملة كونامي الرسمية | «eFootball نهج جديد للسلسلة اللي كانت معروفة باسم Pro Evolution Soccer و Winning Eleven» | Konami |
+| الشركة | **ضلّت عند كونامي.** ما انتقلت لشركة تانية | Konami |
+| الإطلاق | 30/09/2021 (eFootball 2022) على الكونسول والكمبيوتر، والموبايل بعدها | تغطيات صحفية |
+| البداية السيئة | صارت **أسوأ لعبة تقييماً على Steam** حسب ترتيب Steam250، بأيام الإطلاق الأولى. حوالي 9 لـ12% تقييمات إيجابية بس | TechRadar، PC Gamer، Kotaku |
+| سبب الانتقاد | أخطاء، وحركات غريبة، ووجوه لاعبين مش مشبهة | GamesRadar، NME |
+| ملاحظة عادلة | التقييمات نزلت بساعات، وكتير منها من ناس لعبوا دقايق بس | PC Gamer |
+| 950 مليون تحميل | كانون الثاني 2026 | Konami، Inside World Football |
+| **مليار تحميل** | **09/04/2026**: «eFootball وصلت مليار تحميل تراكمي حول العالم» | Konami (بيان رسمي) |
+| تنبيه | البيان ما بيوضّح إذا الرقم بيشمل ألعاب PES القديمة على الموبايل ولا لأ | Konami |
+
+---
+
+## 2. فيفا ← EA Sports FC
+
+| المعلومة | التفاصيل | المصدر |
+|---|---|---|
+| أفضل سلسلة رياضية مبيعاً | أكتر من 325 مليون نسخة لحد 2021 (موسوعة غينيس) | Wikipedia، ESPN، Museum of Play |
+| الاسم | اسم «FIFA» ملك الاتحاد الدولي لكرة القدم، و EA كانت تدفع عشان تستخدمه | تغطيات صحفية |
+| الانفصال | 10/05/2022: EA والاتحاد الدولي أعلنوا إنهم ما اتفقوا على التجديد | ESPN، CBS Sports، NME |
+| الفلوس (تقرير صحفي) | حسب New York Times: الاتحاد كان ياخد حوالي 150 مليون دولار بالسنة، وطلب أكتر من الضعف | ESPN نقلاً عن NYT (تقرير، مش رقم رسمي) |
+| آخر لعبة باسم فيفا | FIFA 23 | Wikipedia |
+| الاسم الجديد | EA Sports FC | EA |
+| شو خسرت EA | كأس العالم وبطولات الاتحاد الدولي | تغطيات صحفية |
+| شو ضل معها | الدوريات: الإنجليزي، والإسباني، والألماني، والإيطالي، والأمريكي وغيرهم | تغطيات صحفية |
+| أول لعبة بالاسم الجديد | EA Sports FC 24: 29/09/2023 | تغطيات صحفية |
+| النتيجة | أكتر من **11.3 مليون لاعب** بأول أسبوع، مقابل 10.3 مليون لـFIFA 23 | EA (بيان رسمي) |
+| تنبيه | الرقم «لاعبين» مش «مبيعات»، وبيشمل EA Play | Gameranx |
+| الاتحاد بعد EA | عمل ألعاب مع شركات تانية، منها **FIFA Rivals** على الموبايل (إطلاق عالمي 13/06/2025)، وهي لعبة أركيد مش محاكاة | FIFA (بيان رسمي) |
+
+---
+
+## 3. مفاجأة: «انتقال شركة» حقيقي صار بـ2026
+
+| المعلومة | التفاصيل | المصدر |
+|---|---|---|
+| الصفقة | EA نفسها انباعت لتحالف: **صندوق الاستثمارات العامة السعودي (PIF)**، و Silver Lake، و Affinity Partners | EA (بيان رسمي) |
+| الإعلان | 29/09/2025 | EA |
+| الإتمام | **04/08/2026** | EA |
+| السعر | 210 دولار للسهم، كاش | EA |
+| القيمة الكاملة | تقارير بتقول حوالي 55 مليار دولار، **بس بيان EA ما ذكرها** | غير مؤكد من البيان |
+
+---
+
+## 4. شو ما رح نحكي (مش مؤكد)
+
+- عدد تحميلات FC Mobile: **ما لقيت رقم رسمي.**
+- مبيعات بيس الكاملة: أرقام غير رسمية بس.
+- «مين أحسن لعبة»: رأي مش رقم.
+
+---
+
+## المصادر
+- Konami، إعلان eFootball (21/07/2021): https://www.konami.com/games/us/en/topics/1724/
+- Konami، مليار تحميل (09/04/2026): https://www.konami.com/games/eu/en/topics/19086/
+- Inside World Football، 950 مليون (01/2026): https://www.insideworldfootball.com/2026/01/16/konami-says-efootball-title-passed-950m-downloads-worldwide/
+- TechRadar، أسوأ تقييم على Steam: https://techradar.com/news/efootball-2022-is-already-in-a-relegation-battle-after-winning-an-unwanted-title
+- PC Gamer: https://www.pcgamer.com/what-the-hell-is-going-on-with-efootball
+- Wikipedia، Pro Evolution Soccer: https://www.wikipedia.org/wiki/WE-PES
+- ESPN، انفصال EA والاتحاد الدولي: https://www.espn.com/soccer/story/4662729/fifaea-sports-to-end-video-game-partnership-game-to-continue-under-new-name
+- CBS Sports: https://www.cbssports.com/soccer/news/ea-sports-fifa-end-video-game-partnership-franchise-rebranded-as-ea-sports-fc
+- Wikipedia، FIFA (video game series): https://en.wikipedia.org/wiki/FIFA_(video_game_series)
+- EA، FC 24 أول أسبوع (Business Wire): https://www.businesswire.com/news/home/20231006787047/en/Millions
+- FIFA، إطلاق FIFA Rivals: https://inside.fifa.com/organisation/news/fifa-rivals-launches-worldwide-non-simulation-arcade-football-mobile-devices
+- EA، إتمام الاستحواذ (04/08/2026): https://www.ea.com/en-us/news/ea-announces-completion-of-acquisition
