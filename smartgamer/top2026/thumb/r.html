@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;height:1920px;overflow:hidden;font-family:'Noto Kufi Arabic','Noto Sans';font-weight:800;direction:rtl;text-align:center}
+.n{font-family:'Noto Sans';direction:ltr}
+#ic{position:absolute;left:290px;top:420px;width:500px;height:500px;border-radius:50%;display:grid;place-items:center;font-size:300px;line-height:1}
+#t1{position:absolute;left:0;width:1080px;top:1000px;font-size:120px;color:#fff;line-height:1.2;text-shadow:0 10px 30px #000}
+#t2{position:absolute;left:50%;top:1290px;transform:translateX(-50%) rotate(-2deg);font-size:110px;color:#121317;padding:0 50px 14px;border-radius:30px;white-space:nowrap}
+#p{position:absolute;left:50%;top:1500px;transform:translateX(-50%);font-size:46px;color:#fff;border:4px solid #ffffff55;border-radius:40px;padding:6px 40px;white-space:nowrap}
+.bar{position:absolute;bottom:0;width:110px;border-radius:20px 20px 0 0;opacity:.18}
+</style></head><body>
+<div id="bars"></div><div id="ic"></div><div id="t1"></div><div id="t2" class="n"></div><div id="p"></div>
+<script>
+const C={A:{c:'#36C5F0',bg:['#123049','#0a121a'],ic:'<span class="n">↓</span>',t:'الأكتر<br>تحميلاً',p:'الجزء 1 من 3'},
+R:{c:'#F2B705',bg:['#40300c','#15110a'],ic:'<span class="n">$</span>',t:'الأكتر<br>ربحاً',p:'الجزء 2 من 3'},
+G:{c:'#3DDC84',bg:['#103a27','#0a140f'],ic:'<svg width="280" height="280" viewBox="0 0 100 100"><path d="M25 10h50v20a25 25 0 0 1-50 0zM25 18H10a15 15 0 0 0 17 22M75 18h15a15 15 0 0 1-17 22M42 55h16v18H42zM30 78h40v12H30z" fill="#3DDC84"/></svg>',t:'أفضل لعبة<br>موبايل',p:'الجزء 3 من 3'}}[new URLSearchParams(location.search).get('k')];
+document.body.style.background=`radial-gradient(ellipse 900px 1200px at 50% 45%,${C.bg[0]} 0%,${C.bg[1]} 75%)`;
+const ic=document.getElementById('ic');ic.innerHTML=C.ic;Object.assign(ic.style,{border:`18px solid ${C.c}`,color:C.c,boxShadow:`0 0 90px ${C.c}66,inset 0 0 70px ${C.c}33`});
+document.getElementById('t1').innerHTML=C.t;const t2=document.getElementById('t2');t2.textContent='2026';t2.style.background=C.c;document.getElementById('p').textContent=C.p;
+document.getElementById('bars').innerHTML=[300,520,420,700,880,1050,760,600].map((h,i)=>`<div class="bar" style="left:${i*135}px;height:${h}px;background:${C.c}"></div>`).join('');
+</script></body></html>
